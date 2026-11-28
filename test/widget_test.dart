@@ -349,6 +349,136 @@ void main() {
     expect(engine.tags?.genre, 'City Pop');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Batch Queue adds multiple files, warns on lossy-to-lossless, shows Done/Skipped/Failed and opens output folder',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final engine = _TestAudioEngine()
+      ..conversion.complete()
+      ..codecsByPath = {
+        'C:/music/good.flac': 'flac',
+        'C:/music/existing.mp3': 'mp3',
+        'C:/music/broken.wav': 'pcm_s16le',
+      }
+      ..failingPaths = {'C:/music/broken.wav'};
+    final files = _TestOutputFiles()
+      ..existingPaths = {p.normalize(p.absolute('C:/exports/existing.flac'))};
+    picker
+      ..directoryPath = 'C:/exports'
+      ..result = FilePickerResult([
+        PlatformFile(name: 'good.flac', size: 10, path: 'C:/music/good.flac'),
+        PlatformFile(
+            name: 'existing.mp3', size: 10, path: 'C:/music/existing.mp3'),
+        PlatformFile(name: 'broken.wav', size: 10, path: 'C:/music/broken.wav'),
+        PlatformFile(name: 'good.flac', size: 10, path: 'C:/music/good.flac'),
+      ]);
+
+    await tester
+        .pumpWidget(AudiophileToolkitApp(engine: engine, outputFiles: files));
+    await tester.tap(find.text('Converter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Batch Queue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tambah File'));
+    await tester.pumpAndSettle();
+    expect(picker.allowMultiple, isTrue);
+    expect(find.text('good.flac'), findsOneWidget);
+    expect(find.text('existing.mp3'), findsOneWidget);
+    expect(find.text('broken.wav'), findsOneWidget);
+    expect(find.textContaining('1 file dalam antrean berformat lossy'),
+        findsOneWidget);
+    expect(find.text('Lossy'), findsOneWidget);
+
+    await tester.tap(find.text('Pilih Folder Output'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mulai Batch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Skipped'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.textContaining('Progres: 3 / 3'), findsOneWidget);
+    expect(engine.conversions, 2);
+    expect(engine.overwrite, isFalse);
+
+    await tester.tap(find.text('Buka Folder Output'));
+    await tester.pumpAndSettle();
+    expect(files.openedDirectory, p.normalize(p.absolute('C:/exports')));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Batch Queue preserves state across tabs, supports remove/clear, and works on narrow windows',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final engine = _TestAudioEngine()..conversion.complete();
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'single.flac', size: 10, path: 'C:/music/single.flac'),
+    ]);
+
+    await tester.pumpWidget(
+        AudiophileToolkitApp(engine: engine, outputFiles: _TestOutputFiles()));
+    await tester.tap(find.text('Converter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih Sumber'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('single.flac'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'a.flac', size: 10, path: 'C:/music/a.flac'),
+      PlatformFile(name: 'b.flac', size: 10, path: 'C:/music/b.flac'),
+    ]);
+    await tester.tap(find.text('Batch Queue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tambah File'));
+    await tester.pumpAndSettle();
+    final batchScrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('b.flac'),
+      200,
+      scrollable: batchScrollable,
+    );
+    expect(find.text('a.flac'), findsOneWidget);
+    expect(find.text('b.flac'), findsOneWidget);
+
+    // Switch to Inspector and back: batch queue must persist via IndexedStack.
+    await tester.tap(find.text('Inspector'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Converter'));
+    await tester.pumpAndSettle();
+    expect(find.text('a.flac'), findsOneWidget);
+    expect(find.text('b.flac'), findsOneWidget);
+
+    // Remove one item, then clear queue.
+    await tester.ensureVisible(find.byTooltip('Hapus dari antrean').first);
+    await tester.tap(find.byTooltip('Hapus dari antrean').first);
+    await tester.pumpAndSettle();
+    expect(find.text('a.flac'), findsNothing);
+    expect(find.text('b.flac'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Kosongkan Antrean'),
+      -200,
+      scrollable: batchScrollable,
+    );
+    await tester.tap(find.text('Kosongkan Antrean'));
+    await tester.pumpAndSettle();
+    expect(find.text('b.flac'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.textContaining('Belum ada file dalam antrean'),
+      200,
+      scrollable: batchScrollable,
+    );
+    expect(find.textContaining('Belum ada file dalam antrean'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _openConverter(WidgetTester tester, _RecordingFilePicker picker,
@@ -386,6 +516,7 @@ void _expectAudioPickerOptions(_RecordingFilePicker picker) {
 
 class _RecordingFilePicker extends FilePicker {
   String? savePath = 'C:/exports/result.flac';
+  String? directoryPath;
   int saveCalls = 0;
   FileType? saveType;
   List<String>? saveExtensions;
@@ -395,6 +526,14 @@ class _RecordingFilePicker extends FilePicker {
   FileType? type;
   List<String>? allowedExtensions;
   bool? allowMultiple;
+
+  @override
+  Future<String?> getDirectoryPath({
+    String? dialogTitle,
+    bool lockParentWindow = false,
+    String? initialDirectory,
+  }) async =>
+      directoryPath;
 
   @override
   Future<String?> saveFile(
@@ -450,6 +589,8 @@ class _TestAudioEngine implements AudioEngineService {
   AudioMetadataTags? tags;
   bool? overwrite;
   bool failConversion = false;
+  Map<String, String> codecsByPath = const {};
+  Set<String> failingPaths = const {};
 
   @override
   Future<bool> isAvailable() async => true;
@@ -459,7 +600,7 @@ class _TestAudioEngine implements AudioEngineService {
     inspections++;
     return AudioFileInfo(
         path: filePath,
-        codec: 'flac',
+        codec: codecsByPath[filePath] ?? 'flac',
         sampleRateHz: 96000,
         bitDepth: 24,
         channels: 2,
@@ -483,17 +624,23 @@ class _TestAudioEngine implements AudioEngineService {
     this.outputPath = outputPath;
     tags = overrideTags;
     this.overwrite = overwrite;
-    if (failConversion) throw StateError('Test conversion failed');
+    if (failConversion || failingPaths.contains(inputPath)) {
+      throw StateError('Test conversion failed');
+    }
     await conversion.future;
   }
 }
 
 class _TestOutputFiles extends OutputFileService {
   bool existing = false;
+  Set<String> existingPaths = const {};
   String? revealed;
+  String? openedDirectory;
 
   @override
-  Future<bool> exists(String path) async => existing;
+  Future<bool> exists(String path) async =>
+      existing ||
+      existingPaths.any((e) => p.equals(e, p.normalize(p.absolute(path))));
 
   @override
   Future<bool> isSameFile(String source, String output) async =>
@@ -502,5 +649,10 @@ class _TestOutputFiles extends OutputFileService {
   @override
   Future<void> reveal(String path) async {
     revealed = path;
+  }
+
+  @override
+  Future<void> openDirectory(String directoryPath) async {
+    openedDirectory = directoryPath;
   }
 }

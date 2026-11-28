@@ -35,4 +35,23 @@ class OutputFileService {
       throw UnsupportedError('Buka lokasi file hanya tersedia di desktop.');
     }
   }
+
+  Future<void> openDirectory(String directoryPath) async {
+    if (!await Directory(directoryPath).exists()) {
+      throw const FileSystemException('Folder output tidak ditemukan.');
+    }
+    final absolutePath = p.normalize(p.absolute(directoryPath));
+    if (Platform.isWindows) {
+      await Process.start('explorer.exe', [absolutePath],
+          mode: ProcessStartMode.detached);
+    } else if (Platform.isMacOS) {
+      await Process.start('open', [absolutePath],
+          mode: ProcessStartMode.detached);
+    } else if (Platform.isLinux) {
+      await Process.start('xdg-open', [absolutePath],
+          mode: ProcessStartMode.detached);
+    } else {
+      throw UnsupportedError('Buka folder output hanya tersedia di desktop.');
+    }
+  }
 }
