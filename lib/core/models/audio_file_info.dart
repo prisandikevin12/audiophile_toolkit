@@ -10,7 +10,7 @@ enum AudioOutputFormat {
   wav(label: 'WAV (PCM)', extension: 'wav', isLossless: true),
   alac(label: 'ALAC (.m4a)', extension: 'm4a', isLossless: true),
   opus(label: 'Opus', extension: 'opus', isLossless: false),
-  mp3(label: 'MP3 (320k)', extension: 'mp3', isLossless: false);
+  mp3(label: 'MP3', extension: 'mp3', isLossless: false);
 
   const AudioOutputFormat({
     required this.label,
@@ -21,6 +21,24 @@ enum AudioOutputFormat {
   final String label;
   final String extension;
   final bool isLossless;
+
+  List<int> get supportedBitratesKbps => switch (this) {
+        AudioOutputFormat.mp3 => const [320, 256, 192, 128],
+        AudioOutputFormat.opus => const [256, 192, 128, 96],
+        AudioOutputFormat.flac ||
+        AudioOutputFormat.wav ||
+        AudioOutputFormat.alac =>
+          const [],
+      };
+
+  int? get defaultBitrateKbps => switch (this) {
+        AudioOutputFormat.mp3 => 320,
+        AudioOutputFormat.opus => 192,
+        AudioOutputFormat.flac ||
+        AudioOutputFormat.wav ||
+        AudioOutputFormat.alac =>
+          null,
+      };
 }
 
 class AudioMetadataTags {
@@ -65,6 +83,7 @@ class AudioFileInfo {
     required this.sampleRateHz,
     this.bitDepth,
     this.bitrateBps,
+    this.fileSizeBytes,
     required this.channels,
     required this.durationMs,
     this.tags = const AudioMetadataTags(),
@@ -75,6 +94,7 @@ class AudioFileInfo {
   final int sampleRateHz;
   final int? bitDepth;
   final int? bitrateBps;
+  final int? fileSizeBytes;
   final int channels;
   final int durationMs;
   final AudioMetadataTags tags;

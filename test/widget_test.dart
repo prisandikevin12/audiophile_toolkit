@@ -1,12 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audiophile_toolkit/core/models/cutoff_estimate.dart';
-import 'dart:typed_data';
 
 import 'package:audiophile_toolkit/core/models/audio_file_info.dart';
 import 'package:audiophile_toolkit/core/services/audio_engine_service.dart';
 import 'package:audiophile_toolkit/core/services/output_file_service.dart';
 import 'package:audiophile_toolkit/main.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -273,6 +274,18 @@ void main() {
     await tester.tap(find.text('Pilih File Audio'));
     await tester.pumpAndSettle();
 
+    final inspectorScrollable = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('J-Pop'),
+      200,
+      scrollable: inspectorScrollable,
+    );
+
     expect(find.text('Metadata Tags'), findsOneWidget);
     expect(find.text('花になって'), findsOneWidget);
     expect(find.text('緑黄色社会'), findsOneWidget);
@@ -297,6 +310,18 @@ void main() {
     await tester.pumpWidget(AudiophileToolkitApp(engine: engine));
     await tester.tap(find.text('Pilih File Audio'));
     await tester.pumpAndSettle();
+
+    final inspectorScrollable = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Tidak ada metadata tag pada file ini.'),
+      200,
+      scrollable: inspectorScrollable,
+    );
 
     expect(find.text('Metadata Tags'), findsOneWidget);
     expect(find.text('Tidak ada metadata tag pada file ini.'), findsOneWidget);
@@ -479,6 +504,191 @@ void main() {
     expect(find.textContaining('Belum ada file dalam antrean'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Inspector shows file stats, opens spectrogram zoom lightbox, saves spectrogram, copies summary, and opens in Converter',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final tempDir = Directory.systemTemp.createTempSync('inspector-polish-');
+    addTearDown(() {
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
+    final specPng = File(p.join(tempDir.path, 'spec.png'))
+      ..writeAsBytesSync(_tinyPngBytes);
+    final savedSpecPath = p.join(tempDir.path, 'exported_spec.png');
+
+    String? copiedClipboardText;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedClipboardText = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    picker
+      ..result = FilePickerResult([
+        PlatformFile(
+          name: 'master_track.flac',
+          size: 5242880,
+          path: 'C:/music/master_track.flac',
+        ),
+      ])
+      ..savePath = savedSpecPath;
+
+    final engine = _TestAudioEngine()
+      ..bitrateBps = 2850000
+      ..fileSizeBytes = 5242880
+      ..durationMs = 245500
+      ..spectrogramFixturePath = specPng.path
+      ..cutoff = const CutoffEstimate(
+        estimatedCutoffHz: 16750,
+        reason: 'Penurunan energi teramati.',
+      )
+      ..inspectedTags = const AudioMetadataTags(
+        title: '花になって',
+        artist: '緑黄色社会',
+        album: 'ピンクブルー',
+        year: '2023',
+      );
+
+    await tester.pumpWidget(
+      AudiophileToolkitApp(engine: engine, outputFiles: _TestOutputFiles()),
+    );
+    await tester.tap(find.text('Pilih File Audio'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('master_track.flac'), findsOneWidget);
+    expect(find.text('04:05'), findsOneWidget);
+    expect(find.text('2850 kbps'), findsOneWidget);
+    expect(find.text('5.00 MB'), findsOneWidget);
+
+    // Copy summary to clipboard.
+    await tester.tap(find.text('Salin Ringkasan'));
+    await tester.pumpAndSettle();
+    expect(copiedClipboardText, contains('File: master_track.flac'));
+    expect(copiedClipboardText, contains('2850 kbps'));
+    expect(copiedClipboardText, contains('04:05'));
+    expect(copiedClipboardText, contains('5.00 MB'));
+    expect(copiedClipboardText, contains('Spectral Cutoff: 16750 Hz'));
+    expect(copiedClipboardText, contains('Title: 花になって'));
+    expect(find.text('Ringkasan teknis disalin ke clipboard.'), findsOneWidget);
+
+    // Save spectrogram PNG copy safely.
+    await tester.tap(find.text('Simpan Spektrogram'));
+    await tester.pumpAndSettle();
+    expect(File(savedSpecPath).existsSync(), isTrue);
+
+    // Open and close zoomable spectrogram lightbox dialog.
+    final inspectorScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Klik spektrogram untuk memperbesar (zoom).'),
+      250,
+      scrollable: inspectorScrollable,
+    );
+    await tester.tap(find.byType(Image).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text('Spektrogram — master_track.flac'), findsOneWidget);
+    await tester.tap(find.byTooltip('Perbesar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
+
+    // Jump directly to Converter with pre-loaded file and metadata.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Buka di Converter'));
+    await tester.tap(find.text('Buka di Converter'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('C:/music/master_track.flac'), findsOneWidget);
+    expect(find.text('Simpan Sebagai…'), findsOneWidget);
+    expect(engine.inspections, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Converter shows bitrate options only for MP3/Opus and fits 420x600 window without overflow',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final engine = _TestAudioEngine()..conversion.complete();
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'source.flac', size: 12, path: 'C:/music/source.flac'),
+    ]);
+
+    await tester.pumpWidget(
+      AudiophileToolkitApp(engine: engine, outputFiles: _TestOutputFiles()),
+    );
+    await tester.tap(find.text('Converter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih Sumber'));
+    await tester.pumpAndSettle();
+
+    // Hidden for default lossless FLAC.
+    expect(find.byKey(const ValueKey('single_bitrate_mp3')), findsNothing);
+    expect(find.text('Bitrate / Kualitas'), findsNothing);
+
+    // Switch to MP3 -> bitrate selector appears with 320 kbps default.
+    await tester.tap(find.byKey(const ValueKey('single_format_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MP3').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('single_bitrate_mp3')), findsOneWidget);
+    expect(find.text('320 kbps'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('single_bitrate_mp3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('192 kbps').last);
+    await tester.pumpAndSettle();
+
+    final converterScrollable = find
+        .descendant(
+          of: find.byType(ListView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Simpan Sebagai…'),
+      200,
+      scrollable: converterScrollable,
+    );
+    await tester.tap(find.text('Simpan Sebagai…'));
+    await tester.pumpAndSettle();
+    expect(engine.bitrateKbps, 192);
+
+    // Switch back to WAV (lossless) -> bitrate selector disappears.
+    await tester.drag(find.byType(ListView).last, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('single_format_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WAV (PCM)').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('single_bitrate_mp3')), findsNothing);
+    expect(find.text('Bitrate / Kualitas'), findsNothing);
+
+    // Switch to Batch Queue and verify Opus bitrate selector fits narrow window.
+    await tester.tap(find.text('Batch Queue'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('batch_bitrate_opus')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('batch_format_flac')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Opus').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('batch_bitrate_opus')), findsOneWidget);
+    expect(find.text('192 kbps'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _openConverter(WidgetTester tester, _RecordingFilePicker picker,
@@ -588,6 +798,11 @@ class _TestAudioEngine implements AudioEngineService {
   String? outputPath;
   AudioMetadataTags? tags;
   bool? overwrite;
+  int? bitrateKbps;
+  int? bitrateBps;
+  int? fileSizeBytes;
+  int durationMs = 1000;
+  String? spectrogramFixturePath;
   bool failConversion = false;
   Map<String, String> codecsByPath = const {};
   Set<String> failingPaths = const {};
@@ -603,15 +818,17 @@ class _TestAudioEngine implements AudioEngineService {
         codec: codecsByPath[filePath] ?? 'flac',
         sampleRateHz: 96000,
         bitDepth: 24,
+        bitrateBps: bitrateBps,
+        fileSizeBytes: fileSizeBytes,
         channels: 2,
-        durationMs: 1000,
+        durationMs: durationMs,
         tags: inspectedTags);
   }
 
   @override
   Future<String> generateSpectrogram(
           String inputPath, String outputImagePath) async =>
-      outputImagePath;
+      spectrogramFixturePath ?? outputImagePath;
 
   @override
   Future<void> convertAudio(
@@ -619,17 +836,90 @@ class _TestAudioEngine implements AudioEngineService {
       required String outputPath,
       required AudioOutputFormat format,
       AudioMetadataTags? overrideTags,
-      bool overwrite = false}) async {
+      bool overwrite = false,
+      int? bitrateKbps}) async {
     conversions++;
     this.outputPath = outputPath;
     tags = overrideTags;
     this.overwrite = overwrite;
+    this.bitrateKbps = bitrateKbps;
     if (failConversion || failingPaths.contains(inputPath)) {
       throw StateError('Test conversion failed');
     }
     await conversion.future;
   }
 }
+
+// Valid 1x1 transparent PNG for rendering real Image.file widgets in tests.
+const _tinyPngBytes = <int>[
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+];
 
 class _TestOutputFiles extends OutputFileService {
   bool existing = false;

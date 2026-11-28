@@ -53,6 +53,7 @@ void main() {
         "format": {
           "duration": "245.5",
           "bit_rate": "2850000",
+          "size": "5242880",
           "tags": {
             "TITLE": "Test Track",
             "artist": "Test Artist",
@@ -67,6 +68,8 @@ void main() {
       expect(info.codec, 'flac');
       expect(info.sampleRateHz, 96000);
       expect(info.bitDepth, 24);
+      expect(info.bitrateBps, 2850000);
+      expect(info.fileSizeBytes, 5242880);
       expect(info.channels, 2);
       expect(info.durationMs, 245500);
       expect(info.isLosslessCodec, isTrue);
@@ -225,6 +228,114 @@ void main() {
       expect(args, containsAllInOrder(['-metadata', 'track=4/12']));
       expect(args, containsAllInOrder(['-metadata', 'genre=J-Pop']));
       expect(args.where((a) => a.startsWith('album=')), isEmpty);
+    });
+
+    test('applies explicit MP3/Opus bitrates and ignores bitrate for lossless',
+        () {
+      final mp3Default = FfmpegCommandBuilder.buildConvertArgs(
+        inputPath: '/in/song.flac',
+        outputPath: '/out/song.mp3',
+        format: AudioOutputFormat.mp3,
+      );
+      expect(mp3Default,
+          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '320k']));
+
+      final mp3Custom = FfmpegCommandBuilder.buildConvertArgs(
+        inputPath: '/in/song.flac',
+        outputPath: '/out/song.mp3',
+        format: AudioOutputFormat.mp3,
+        bitrateKbps: 192,
+      );
+      expect(mp3Custom,
+          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '192k']));
+
+      final opusCustom = FfmpegCommandBuilder.buildConvertArgs(
+        inputPath: '/in/song.flac',
+        outputPath: '/out/song.opus',
+        format: AudioOutputFormat.opus,
+        bitrateKbps: 128,
+      );
+      expect(
+          opusCustom, containsAllInOrder(['-c:a', 'libopus', '-b:a', '128k']));
+
+      for (final format in [
+        AudioOutputFormat.flac,
+        AudioOutputFormat.wav,
+        AudioOutputFormat.alac,
+      ]) {
+        final losslessArgs = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.wav',
+          outputPath: '/out/song.${format.extension}',
+          format: format,
+          bitrateKbps: 128,
+        );
+        expect(losslessArgs, isNot(contains('-b:a')));
+      }
+    });
+  });
+
+  group('DesktopAudioEngineService binary errors', () {
+    test(
+        'throws user-friendly MissingAudioBinaryException when executable is missing',
+        () async {
+      final engine = DesktopAudioEngineService(
+        runProcess: (executable, arguments,
+            {stdoutEncoding, stderrEncoding}) async {
+          throw ProcessException(
+            executable,
+            arguments,
+            'The system cannot find the file specified.',
+            2,
+          );
+        },
+      );
+
+      await expectLater(
+        engine.inspectFile('C:/music/song.flac'),
+        throwsA(
+          isA<MissingAudioBinaryException>().having(
+            (e) => e.toString(),
+            'message',
+            allOf(contains('ffprobe'), contains('PATH')),
+          ),
+        ),
+      );
+      await expectLater(
+        engine.convertAudio(
+          inputPath: 'C:/music/song.flac',
+          outputPath: 'C:/out/song.mp3',
+          format: AudioOutputFormat.mp3,
+        ),
+        throwsA(
+          isA<MissingAudioBinaryException>().having(
+            (e) => e.toString(),
+            'message',
+            allOf(contains('ffmpeg'), contains('PATH')),
+          ),
+        ),
+      );
+    });
+
+    test('preserves real stderr ProcessException for non-zero exit codes',
+        () async {
+      final engine = DesktopAudioEngineService(
+        runProcess: (executable, arguments,
+            {stdoutEncoding, stderrEncoding}) async {
+          return ProcessResult(
+              1, 1, '', 'Invalid data found when processing input');
+        },
+      );
+
+      await expectLater(
+        engine.inspectFile('C:/music/corrupt.flac'),
+        throwsA(
+          isA<ProcessException>().having(
+            (e) => e.message,
+            'stderr',
+            contains('Invalid data found when processing input'),
+          ),
+        ),
+      );
     });
   });
 }

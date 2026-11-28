@@ -14,6 +14,7 @@ abstract class AudioEngineService {
     required AudioOutputFormat format,
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
+    int? bitrateKbps,
   });
 }
 
@@ -37,6 +38,7 @@ class FfprobeParser {
         '${audioStream['bits_per_raw_sample'] ?? audioStream['bits_per_sample'] ?? ''}');
     final bitrate =
         int.tryParse('${audioStream['bit_rate'] ?? format['bit_rate'] ?? ''}');
+    final fileSizeBytes = int.tryParse('${format['size'] ?? ''}');
     final durationSec = double.tryParse('${format['duration'] ?? ''}') ?? 0.0;
 
     return AudioFileInfo(
@@ -45,6 +47,7 @@ class FfprobeParser {
       sampleRateHz: sampleRate,
       bitDepth: bitDepth == 0 ? null : bitDepth,
       bitrateBps: bitrate,
+      fileSizeBytes: fileSizeBytes,
       channels: (audioStream['channels'] as num?)?.toInt() ?? 2,
       durationMs: (durationSec * 1000).round(),
       tags: AudioMetadataTags(
@@ -133,6 +136,7 @@ class FfmpegCommandBuilder {
     required AudioOutputFormat format,
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
+    int? bitrateKbps,
   }) {
     final args = <String>[
       overwrite ? '-y' : '-n',
@@ -152,9 +156,11 @@ class FfmpegCommandBuilder {
       case AudioOutputFormat.alac:
         args.addAll(['-c:a', 'alac']);
       case AudioOutputFormat.opus:
-        args.addAll(['-c:a', 'libopus', '-b:a', '192k']);
+        final kbps = bitrateKbps ?? format.defaultBitrateKbps ?? 192;
+        args.addAll(['-c:a', 'libopus', '-b:a', '${kbps}k']);
       case AudioOutputFormat.mp3:
-        args.addAll(['-c:a', 'libmp3lame', '-b:a', '320k']);
+        final kbps = bitrateKbps ?? format.defaultBitrateKbps ?? 320;
+        args.addAll(['-c:a', 'libmp3lame', '-b:a', '${kbps}k']);
     }
 
     if (overrideTags != null) {

@@ -91,10 +91,12 @@ void main() {
         ],
         outputDirectory: 'C:/out',
         format: AudioOutputFormat.opus,
+        bitrateKbps: 128,
       );
 
       expect(summary.doneCount, 2);
       expect(summary.failedCount, 1);
+      expect(engine.bitrates, [128, 128]);
       expect(summary.items[0].status, BatchItemStatus.done);
       expect(summary.items[1].status, BatchItemStatus.failed);
       expect(summary.items[1].message, contains('Simulated failure'));
@@ -242,6 +244,7 @@ class _FakeBatchEngine implements AudioEngineService {
   final convertedInputs = <String>[];
   final convertedOutputs = <String>[];
   final overwrites = <bool>[];
+  final bitrates = <int?>[];
   int _active = 0;
   int maxConcurrent = 0;
 
@@ -274,6 +277,7 @@ class _FakeBatchEngine implements AudioEngineService {
     required AudioOutputFormat format,
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
+    int? bitrateKbps,
   }) async {
     _active++;
     if (_active > maxConcurrent) maxConcurrent = _active;
@@ -285,6 +289,7 @@ class _FakeBatchEngine implements AudioEngineService {
       convertedInputs.add(inputPath);
       convertedOutputs.add(outputPath);
       overwrites.add(overwrite);
+      bitrates.add(bitrateKbps);
     } finally {
       _active--;
     }

@@ -11,13 +11,18 @@ import '../../core/services/output_file_service.dart';
 enum _ConverterMode { single, batch }
 
 class ConverterScreen extends StatefulWidget {
-  const ConverterScreen(
-      {super.key,
-      required this.engine,
-      this.outputFiles = const OutputFileService()});
+  const ConverterScreen({
+    super.key,
+    required this.engine,
+    this.outputFiles = const OutputFileService(),
+    this.externalSource,
+    this.externalSourceToken = 0,
+  });
 
   final AudioEngineService engine;
   final OutputFileService outputFiles;
+  final AudioFileInfo? externalSource;
+  final int externalSourceToken;
 
   @override
   State<ConverterScreen> createState() => _ConverterScreenState();
@@ -29,6 +34,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
   // Single-file converter state.
   AudioFileInfo? _sourceInfo;
   AudioOutputFormat _targetFormat = AudioOutputFormat.flac;
+  int? _targetBitrateKbps;
   bool _loadingSource = false;
   bool _converting = false;
   bool _choosingOutput = false;
@@ -48,6 +54,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
   // Batch conversion queue state.
   List<ConversionQueueItem> _batchItems = const [];
   AudioOutputFormat _batchFormat = AudioOutputFormat.flac;
+  int? _batchBitrateKbps;
   ExistingFilePolicy _existingPolicy = ExistingFilePolicy.skip;
   String? _batchOutputDir;
   bool _probingBatch = false;
@@ -60,6 +67,40 @@ class _ConverterScreenState extends State<ConverterScreen> {
     engine: widget.engine,
     outputFiles: widget.outputFiles,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.externalSource;
+    if (initial != null) {
+      _applyLoadedSource(initial);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ConverterScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.externalSourceToken != oldWidget.externalSourceToken &&
+        widget.externalSource != null) {
+      setState(() {
+        _mode = _ConverterMode.single;
+        _applyLoadedSource(widget.externalSource!);
+      });
+    }
+  }
+
+  void _applyLoadedSource(AudioFileInfo info) {
+    _sourceInfo = info;
+    _titleCtrl.text = info.tags.title ?? '';
+    _artistCtrl.text = info.tags.artist ?? '';
+    _albumCtrl.text = info.tags.album ?? '';
+    _albumArtistCtrl.text = info.tags.albumArtist ?? '';
+    _trackCtrl.text = info.tags.track ?? '';
+    _yearCtrl.text = info.tags.year ?? '';
+    _genreCtrl.text = info.tags.genre ?? '';
+    _statusMessage = null;
+    _completedOutputPath = null;
+  }
 
   @override
   void dispose() {
@@ -97,16 +138,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
     try {
       final info = await widget.engine.inspectFile(path);
       if (!mounted) return;
-      setState(() {
-        _sourceInfo = info;
-        _titleCtrl.text = info.tags.title ?? '';
-        _artistCtrl.text = info.tags.artist ?? '';
-        _albumCtrl.text = info.tags.album ?? '';
-        _albumArtistCtrl.text = info.tags.albumArtist ?? '';
-        _trackCtrl.text = info.tags.track ?? '';
-        _yearCtrl.text = info.tags.year ?? '';
-        _genreCtrl.text = info.tags.genre ?? '';
-      });
+      setState(() => _applyLoadedSource(info));
     } catch (e) {
       if (mounted) {
         setState(() => _statusMessage = 'Gagal membaca metadata file: $e');
@@ -120,6 +152,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
     final src = _sourceInfo;
     if (src == null || _busy) return;
     final format = _targetFormat;
+    final bitrateKbps = format.isLossless
+        ? null
+        : (_targetBitrateKbps ?? format.defaultBitrateKbps);
     final tags = AudioMetadataTags(
       title: _trimOrNull(_titleCtrl.text),
       artist: _trimOrNull(_artistCtrl.text),
@@ -189,6 +224,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
         format: format,
         overrideTags: tags,
         overwrite: exists,
+        bitrateKbps: bitrateKbps,
       );
       if (!mounted) return;
       setState(() {
@@ -331,11 +367,15 @@ class _ConverterScreenState extends State<ConverterScreen> {
     });
 
     try {
+      final batchBitrateKbps = _batchFormat.isLossless
+          ? null
+          : (_batchBitrateKbps ?? _batchFormat.defaultBitrateKbps);
       final summary = await _batchRunner.run(
         items: _batchItems,
         outputDirectory: outputDir,
         format: _batchFormat,
         existingPolicy: _existingPolicy,
+        bitrateKbps: batchBitrateKbps,
         cancelToken: token,
         onUpdate: (snapshot) {
           if (mounted) setState(() => _batchItems = snapshot);
@@ -471,9 +511,41 @@ class _ConverterScreenState extends State<ConverterScreen> {
             onChanged: _busy
                 ? null
                 : (val) {
-                    if (val != null) setState(() => _targetFormat = val);
+                    if (val != null) {
+                      setState(() {
+                        _targetFormat = val;
+                        _targetBitrateKbps = val.defaultBitrateKbps;
+                      });
+                    }
                   },
           ),
+          if (_targetFormat.supportedBitratesKbps.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              key: ValueKey('single_bitrate_${_targetFormat.name}'),
+              initialValue:
+                  _targetBitrateKbps ?? _targetFormat.defaultBitrateKbps,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Bitrate / Kualitas',
+                border: OutlineInputBorder(),
+              ),
+              items: _targetFormat.supportedBitratesKbps
+                  .map((kbps) => DropdownMenuItem(
+                        value: kbps,
+                        child:
+                            Text('$kbps kbps', overflow: TextOverflow.ellipsis),
+                      ))
+                  .toList(),
+              onChanged: _busy
+                  ? null
+                  : (val) {
+                      if (val != null) {
+                        setState(() => _targetBitrateKbps = val);
+                      }
+                    },
+            ),
+          ],
           if (showUpscaleWarning) ...[
             const SizedBox(height: 12),
             const Card(
@@ -649,12 +721,44 @@ class _ConverterScreenState extends State<ConverterScreen> {
                           if (val == null) return;
                           setState(() {
                             _batchFormat = val;
+                            _batchBitrateKbps = val.defaultBitrateKbps;
                             _batchCancelled = false;
                             _batchItems =
                                 _resetQueueItemsToPending(_batchItems);
                           });
                         },
                 ),
+                if (_batchFormat.supportedBitratesKbps.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<int>(
+                    key: ValueKey('batch_bitrate_${_batchFormat.name}'),
+                    initialValue:
+                        _batchBitrateKbps ?? _batchFormat.defaultBitrateKbps,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Bitrate / Kualitas Batch',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _batchFormat.supportedBitratesKbps
+                        .map((kbps) => DropdownMenuItem(
+                              value: kbps,
+                              child: Text('$kbps kbps',
+                                  overflow: TextOverflow.ellipsis),
+                            ))
+                        .toList(),
+                    onChanged: _batchRunning
+                        ? null
+                        : (val) {
+                            if (val == null) return;
+                            setState(() {
+                              _batchBitrateKbps = val;
+                              _batchCancelled = false;
+                              _batchItems =
+                                  _resetQueueItemsToPending(_batchItems);
+                            });
+                          },
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Text(
                   'Jika file tujuan sudah ada:',

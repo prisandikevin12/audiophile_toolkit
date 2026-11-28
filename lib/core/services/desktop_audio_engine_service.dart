@@ -14,6 +14,16 @@ typedef ProcessRunner = Future<ProcessResult> Function(
   Encoding? stderrEncoding,
 });
 
+class MissingAudioBinaryException implements Exception {
+  const MissingAudioBinaryException(this.binaryName);
+
+  final String binaryName;
+
+  @override
+  String toString() =>
+      '$binaryName tidak ditemukan di PATH sistem. Pasang FFmpeg/FFprobe dan pastikan tersedia di PATH.';
+}
+
 class DesktopAudioEngineService implements AudioEngineService {
   DesktopAudioEngineService({
     this.ffmpegBinary = 'ffmpeg',
@@ -24,6 +34,35 @@ class DesktopAudioEngineService implements AudioEngineService {
   final String ffmpegBinary;
   final String ffprobeBinary;
   final ProcessRunner _runProcess;
+
+  Future<ProcessResult> _exec(
+    String executable,
+    List<String> arguments, {
+    Encoding? stdoutEncoding = utf8,
+    Encoding? stderrEncoding = utf8,
+  }) async {
+    try {
+      return await _runProcess(
+        executable,
+        arguments,
+        stdoutEncoding: stdoutEncoding,
+        stderrEncoding: stderrEncoding,
+      );
+    } on ProcessException catch (e) {
+      if (_isExecutableNotFound(e)) {
+        throw MissingAudioBinaryException(executable);
+      }
+      rethrow;
+    }
+  }
+
+  static bool _isExecutableNotFound(ProcessException error) {
+    if (error.errorCode == 2 || error.errorCode == 3) return true;
+    final message = error.message.toLowerCase();
+    return message.contains('cannot find the file') ||
+        message.contains('no such file') ||
+        message.contains('not found');
+  }
 
   @override
   Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
@@ -45,7 +84,7 @@ class DesktopAudioEngineService implements AudioEngineService {
     onProgress?.call(0);
     try {
       for (final start in starts) {
-        final result = await _runProcess(ffmpegBinary,
+        final result = await _exec(ffmpegBinary,
             FfmpegCommandBuilder.buildPcmSampleArgs(info.path, start),
             stdoutEncoding: null, stderrEncoding: utf8);
         if (result.exitCode != 0) {
@@ -57,6 +96,8 @@ class DesktopAudioEngineService implements AudioEngineService {
         onProgress?.call(sections.length / starts.length);
       }
       return CutoffAnalyzer.summarize(sections);
+    } on MissingAudioBinaryException catch (e) {
+      return CutoffEstimate(reason: '$e');
     } on ProcessException {
       return const CutoffEstimate(
           reason:
@@ -76,7 +117,7 @@ class DesktopAudioEngineService implements AudioEngineService {
 
   @override
   Future<AudioFileInfo> inspectFile(String filePath) async {
-    final result = await _runProcess(
+    final result = await _exec(
         ffprobeBinary,
         [
           '-v',
@@ -111,7 +152,7 @@ class DesktopAudioEngineService implements AudioEngineService {
       inputPath: inputPath,
       outputImagePath: outputImagePath,
     );
-    final result = await _runProcess(
+    final result = await _exec(
       ffmpegBinary,
       args,
       stdoutEncoding: utf8,
@@ -135,6 +176,7 @@ class DesktopAudioEngineService implements AudioEngineService {
     required AudioOutputFormat format,
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
+    int? bitrateKbps,
   }) async {
     final args = FfmpegCommandBuilder.buildConvertArgs(
       inputPath: inputPath,
@@ -142,8 +184,9 @@ class DesktopAudioEngineService implements AudioEngineService {
       format: format,
       overrideTags: overrideTags,
       overwrite: overwrite,
+      bitrateKbps: bitrateKbps,
     );
-    final result = await _runProcess(
+    final result = await _exec(
       ffmpegBinary,
       args,
       stdoutEncoding: utf8,
