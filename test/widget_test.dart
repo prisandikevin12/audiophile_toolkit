@@ -251,6 +251,104 @@ void main() {
     expect(find.text('Buka Lokasi File'), findsNothing);
     expect(find.text('Simpan Sebagai…'), findsOneWidget);
   });
+
+  testWidgets('Inspector shows populated Metadata Tags card on narrow window',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'tagged.flac', size: 12, path: 'C:/music/tagged.flac'),
+    ]);
+    final engine = _TestAudioEngine()
+      ..inspectedTags = const AudioMetadataTags(
+        title: '花になって',
+        artist: '緑黄色社会',
+        album: 'ピンクブルー',
+        albumArtist: 'Ryokuoushoku Shakai',
+        track: '3/12',
+        year: '2023',
+        genre: 'J-Pop',
+      );
+    await tester.pumpWidget(AudiophileToolkitApp(engine: engine));
+    await tester.tap(find.text('Pilih File Audio'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Metadata Tags'), findsOneWidget);
+    expect(find.text('花になって'), findsOneWidget);
+    expect(find.text('緑黄色社会'), findsOneWidget);
+    expect(find.text('ピンクブルー'), findsOneWidget);
+    expect(find.text('Ryokuoushoku Shakai'), findsOneWidget);
+    expect(find.text('3/12'), findsOneWidget);
+    expect(find.text('2023'), findsOneWidget);
+    expect(find.text('J-Pop'), findsOneWidget);
+    expect(find.text('Tidak ada metadata tag pada file ini.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Inspector shows empty state when no metadata tags exist',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'raw.wav', size: 12, path: 'C:/music/raw.wav'),
+    ]);
+    final engine = _TestAudioEngine()
+      ..inspectedTags = const AudioMetadataTags();
+    await tester.pumpWidget(AudiophileToolkitApp(engine: engine));
+    await tester.tap(find.text('Pilih File Audio'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Metadata Tags'), findsOneWidget);
+    expect(find.text('Tidak ada metadata tag pada file ini.'), findsOneWidget);
+    expect(find.text('Title'), findsNothing);
+    expect(find.text('Genre'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Converter pre-fills all metadata fields and submits edits',
+      (tester) async {
+    final engine = _TestAudioEngine()
+      ..inspectedTags = const AudioMetadataTags(
+        title: '花になって',
+        artist: '緑黄色社会',
+        album: 'ピンクブルー',
+        albumArtist: 'Original Album Artist',
+        track: '3',
+        year: '2023',
+        genre: 'J-Pop',
+      )
+      ..conversion.complete();
+    await _openConverter(tester, picker, engine, _TestOutputFiles());
+
+    expect(find.text('花になって'), findsOneWidget);
+    expect(find.text('緑黄色社会'), findsOneWidget);
+    expect(find.text('ピンクブルー'), findsOneWidget);
+    expect(find.text('Original Album Artist'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('2023'), findsOneWidget);
+    expect(find.text('J-Pop'), findsOneWidget);
+
+    await tester.enterText(
+        find.byType(EditableText).at(3), 'Edited Album Artist');
+    await tester.enterText(find.byType(EditableText).at(4), '04/12');
+    await tester.enterText(find.byType(EditableText).at(5), '2024');
+    await tester.enterText(find.byType(EditableText).at(6), 'City Pop');
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Simpan Sebagai…'));
+    await tester.tap(find.text('Simpan Sebagai…'));
+    await tester.pumpAndSettle();
+
+    expect(engine.conversions, 1);
+    expect(engine.tags?.title, '花になって');
+    expect(engine.tags?.artist, '緑黄色社会');
+    expect(engine.tags?.album, 'ピンクブルー');
+    expect(engine.tags?.albumArtist, 'Edited Album Artist');
+    expect(engine.tags?.track, '04/12');
+    expect(engine.tags?.year, '2024');
+    expect(engine.tags?.genre, 'City Pop');
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Future<void> _openConverter(WidgetTester tester, _RecordingFilePicker picker,
@@ -339,6 +437,8 @@ class _RecordingFilePicker extends FilePicker {
 
 class _TestAudioEngine implements AudioEngineService {
   CutoffEstimate cutoff = const CutoffEstimate(reason: 'Audio terlalu pendek.');
+  AudioMetadataTags inspectedTags =
+      const AudioMetadataTags(title: '花になって', album: '緑黄色社会');
   @override
   Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
           {void Function(double)? onProgress}) async =>
@@ -364,7 +464,7 @@ class _TestAudioEngine implements AudioEngineService {
         bitDepth: 24,
         channels: 2,
         durationMs: 1000,
-        tags: const AudioMetadataTags(title: '花になって', album: '緑黄色社会'));
+        tags: inspectedTags);
   }
 
   @override

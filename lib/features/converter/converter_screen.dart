@@ -22,23 +22,37 @@ class ConverterScreen extends StatefulWidget {
 class _ConverterScreenState extends State<ConverterScreen> {
   AudioFileInfo? _sourceInfo;
   AudioOutputFormat _targetFormat = AudioOutputFormat.flac;
+  bool _loadingSource = false;
   bool _converting = false;
   bool _choosingOutput = false;
   String? _statusMessage;
   String? _completedOutputPath;
 
-  bool get _busy => _converting || _choosingOutput;
+  bool get _busy => _loadingSource || _converting || _choosingOutput;
 
   final _titleCtrl = TextEditingController();
   final _artistCtrl = TextEditingController();
   final _albumCtrl = TextEditingController();
+  final _albumArtistCtrl = TextEditingController();
+  final _trackCtrl = TextEditingController();
+  final _yearCtrl = TextEditingController();
+  final _genreCtrl = TextEditingController();
 
   @override
   void dispose() {
     _titleCtrl.dispose();
     _artistCtrl.dispose();
     _albumCtrl.dispose();
+    _albumArtistCtrl.dispose();
+    _trackCtrl.dispose();
+    _yearCtrl.dispose();
+    _genreCtrl.dispose();
     super.dispose();
+  }
+
+  String? _trimOrNull(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   Future<void> _pickSource() async {
@@ -50,16 +64,32 @@ class _ConverterScreenState extends State<ConverterScreen> {
     final path = picked?.files.single.path;
     if (path == null || !mounted) return;
 
-    final info = await widget.engine.inspectFile(path);
-    if (!mounted) return;
     setState(() {
-      _sourceInfo = info;
-      _titleCtrl.text = info.tags.title ?? '';
-      _artistCtrl.text = info.tags.artist ?? '';
-      _albumCtrl.text = info.tags.album ?? '';
+      _loadingSource = true;
       _statusMessage = null;
       _completedOutputPath = null;
     });
+
+    try {
+      final info = await widget.engine.inspectFile(path);
+      if (!mounted) return;
+      setState(() {
+        _sourceInfo = info;
+        _titleCtrl.text = info.tags.title ?? '';
+        _artistCtrl.text = info.tags.artist ?? '';
+        _albumCtrl.text = info.tags.album ?? '';
+        _albumArtistCtrl.text = info.tags.albumArtist ?? '';
+        _trackCtrl.text = info.tags.track ?? '';
+        _yearCtrl.text = info.tags.year ?? '';
+        _genreCtrl.text = info.tags.genre ?? '';
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _statusMessage = 'Gagal membaca metadata file: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _loadingSource = false);
+    }
   }
 
   Future<void> _convert() async {
@@ -67,9 +97,13 @@ class _ConverterScreenState extends State<ConverterScreen> {
     if (src == null || _busy) return;
     final format = _targetFormat;
     final tags = AudioMetadataTags(
-      title: _titleCtrl.text.trim(),
-      artist: _artistCtrl.text.trim(),
-      album: _albumCtrl.text.trim(),
+      title: _trimOrNull(_titleCtrl.text),
+      artist: _trimOrNull(_artistCtrl.text),
+      album: _trimOrNull(_albumCtrl.text),
+      albumArtist: _trimOrNull(_albumArtistCtrl.text),
+      track: _trimOrNull(_trackCtrl.text),
+      year: _trimOrNull(_yearCtrl.text),
+      genre: _trimOrNull(_genreCtrl.text),
     );
     setState(() => _choosingOutput = true);
 
@@ -191,6 +225,10 @@ class _ConverterScreenState extends State<ConverterScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          if (_loadingSource) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 12),
+          ],
           if (_sourceInfo != null) ...[
             Text(
                 'File: ${_sourceInfo!.path} (${_sourceInfo!.codec.toUpperCase()})'),
@@ -242,6 +280,53 @@ class _ConverterScreenState extends State<ConverterScreen> {
               controller: _albumCtrl,
               decoration: const InputDecoration(
                   labelText: 'Album', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              enabled: !_busy,
+              controller: _albumArtistCtrl,
+              decoration: const InputDecoration(
+                  labelText: 'Album Artist', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final trackField = TextField(
+                  enabled: !_busy,
+                  controller: _trackCtrl,
+                  decoration: const InputDecoration(
+                      labelText: 'Track', border: OutlineInputBorder()),
+                );
+                final yearField = TextField(
+                  enabled: !_busy,
+                  controller: _yearCtrl,
+                  decoration: const InputDecoration(
+                      labelText: 'Year / Date', border: OutlineInputBorder()),
+                );
+                if (constraints.maxWidth < 360) {
+                  return Column(
+                    children: [
+                      trackField,
+                      const SizedBox(height: 12),
+                      yearField,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: trackField),
+                    const SizedBox(width: 12),
+                    Expanded(child: yearField),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              enabled: !_busy,
+              controller: _genreCtrl,
+              decoration: const InputDecoration(
+                  labelText: 'Genre', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 20),
             FilledButton(

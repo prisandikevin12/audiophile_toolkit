@@ -111,7 +111,12 @@ class DesktopAudioEngineService implements AudioEngineService {
       inputPath: inputPath,
       outputImagePath: outputImagePath,
     );
-    final result = await Process.run(ffmpegBinary, args);
+    final result = await _runProcess(
+      ffmpegBinary,
+      args,
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
+    );
     if (result.exitCode != 0) {
       throw ProcessException(
         ffmpegBinary,
@@ -138,7 +143,12 @@ class DesktopAudioEngineService implements AudioEngineService {
       overrideTags: overrideTags,
       overwrite: overwrite,
     );
-    final result = await Process.run(ffmpegBinary, args);
+    final result = await _runProcess(
+      ffmpegBinary,
+      args,
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
+    );
     if (result.exitCode != 0) {
       throw ProcessException(
         ffmpegBinary,

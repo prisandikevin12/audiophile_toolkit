@@ -142,7 +142,9 @@ class _InspectorScreenState extends State<InspectorScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (_cutoff != null)
+                _MetadataCard(tags: _info!.tags),
+                const SizedBox(height: 16),
+                if (_cutoff != null) ...[
                   Card(
                       child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -161,6 +163,8 @@ class _InspectorScreenState extends State<InspectorScreen> {
                               'Petunjuk spektral saja. Mastering atau filter juga dapat membatasi frekuensi; hasil ini tidak memastikan asal lossy atau lossless.'),
                         ]),
                   )),
+                  const SizedBox(height: 16),
+                ],
                 if (_spectrogramPath != null &&
                     File(_spectrogramPath!).existsSync())
                   SizedBox(
@@ -177,6 +181,68 @@ class _InspectorScreenState extends State<InspectorScreen> {
             ],
           )),
         ],
+      ),
+    );
+  }
+}
+
+class _MetadataCard extends StatelessWidget {
+  const _MetadataCard({required this.tags});
+
+  final AudioMetadataTags tags;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = <MapEntry<String, String>>[
+      if (tags.title != null && tags.title!.trim().isNotEmpty)
+        MapEntry('Title', tags.title!.trim()),
+      if (tags.artist != null && tags.artist!.trim().isNotEmpty)
+        MapEntry('Artist', tags.artist!.trim()),
+      if (tags.album != null && tags.album!.trim().isNotEmpty)
+        MapEntry('Album', tags.album!.trim()),
+      if (tags.albumArtist != null && tags.albumArtist!.trim().isNotEmpty)
+        MapEntry('Album Artist', tags.albumArtist!.trim()),
+      if (tags.track != null && tags.track!.trim().isNotEmpty)
+        MapEntry('Track', tags.track!.trim()),
+      if (tags.year != null && tags.year!.trim().isNotEmpty)
+        MapEntry('Year / Date', tags.year!.trim()),
+      if (tags.genre != null && tags.genre!.trim().isNotEmpty)
+        MapEntry('Genre', tags.genre!.trim()),
+    ];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Metadata Tags',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            if (entries.isEmpty)
+              const Text('Tidak ada metadata tag pada file ini.')
+            else
+              for (var i = 0; i < entries.length; i++) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        entries[i].key,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(entries[i].value)),
+                  ],
+                ),
+                if (i + 1 < entries.length) const SizedBox(height: 6),
+              ],
+          ],
+        ),
       ),
     );
   }

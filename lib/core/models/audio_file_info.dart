@@ -28,15 +28,34 @@ class AudioMetadataTags {
     this.title,
     this.artist,
     this.album,
+    this.albumArtist,
     this.year,
     this.track,
+    this.genre,
   });
 
   final String? title;
   final String? artist;
   final String? album;
+  final String? albumArtist;
   final String? year;
   final String? track;
+  final String? genre;
+
+  String? get trackNumber => track;
+
+  bool get isEmpty =>
+      _isBlank(title) &&
+      _isBlank(artist) &&
+      _isBlank(album) &&
+      _isBlank(albumArtist) &&
+      _isBlank(track) &&
+      _isBlank(year) &&
+      _isBlank(genre);
+
+  bool get hasAny => !isEmpty;
+
+  static bool _isBlank(String? value) => value == null || value.trim().isEmpty;
 }
 
 class AudioFileInfo {

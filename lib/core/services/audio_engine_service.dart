@@ -27,7 +27,10 @@ class FfprobeParser {
         );
 
     final format = decoded['format'] as Map<String, dynamic>? ?? {};
-    final rawTags = format['tags'] as Map<String, dynamic>? ?? {};
+    final tagSources = [
+      _asTagMap(format['tags']),
+      _asTagMap(audioStream['tags']),
+    ];
 
     final sampleRate = int.tryParse('${audioStream['sample_rate'] ?? ''}') ?? 0;
     final bitDepth = int.tryParse(
@@ -45,20 +48,40 @@ class FfprobeParser {
       channels: (audioStream['channels'] as num?)?.toInt() ?? 2,
       durationMs: (durationSec * 1000).round(),
       tags: AudioMetadataTags(
-        title: _readTag(rawTags, 'title'),
-        artist: _readTag(rawTags, 'artist'),
-        album: _readTag(rawTags, 'album'),
-        year: _readTag(rawTags, 'date'),
-        track: _readTag(rawTags, 'track'),
+        title: _readTag(tagSources, const ['title']),
+        artist: _readTag(tagSources, const ['artist']),
+        album: _readTag(tagSources, const ['album']),
+        albumArtist:
+            _readTag(tagSources, const ['album_artist', 'albumartist']),
+        year: _readTag(tagSources, const ['date', 'year']),
+        track: _readTag(tagSources, const ['track', 'tracknumber']),
+        genre: _readTag(tagSources, const ['genre']),
       ),
     );
   }
 
-  static String? _readTag(Map<String, dynamic> tags, String key) {
-    for (final entry in tags.entries) {
-      if (entry.key.toLowerCase() == key.toLowerCase()) {
-        final value = '${entry.value}'.trim();
-        return value.isEmpty ? null : value;
+  static Map<String, dynamic> _asTagMap(dynamic raw) {
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) {
+      return raw.map((key, value) => MapEntry('$key', value));
+    }
+    return const {};
+  }
+
+  static String? _readTag(
+    List<Map<String, dynamic>> sources,
+    List<String> keys,
+  ) {
+    final normalizedKeys = keys.map((k) => k.toLowerCase()).toList();
+    for (final source in sources) {
+      for (final targetKey in normalizedKeys) {
+        for (final entry in source.entries) {
+          if (entry.key.toLowerCase() == targetKey) {
+            if (entry.value == null) continue;
+            final value = '${entry.value}'.trim();
+            if (value.isNotEmpty) return value;
+          }
+        }
       }
     }
     return null;
@@ -135,24 +158,23 @@ class FfmpegCommandBuilder {
     }
 
     if (overrideTags != null) {
-      if (overrideTags.title != null && overrideTags.title!.isNotEmpty) {
-        args.addAll(['-metadata', 'title=${overrideTags.title}']);
-      }
-      if (overrideTags.artist != null && overrideTags.artist!.isNotEmpty) {
-        args.addAll(['-metadata', 'artist=${overrideTags.artist}']);
-      }
-      if (overrideTags.album != null && overrideTags.album!.isNotEmpty) {
-        args.addAll(['-metadata', 'album=${overrideTags.album}']);
-      }
-      if (overrideTags.year != null && overrideTags.year!.isNotEmpty) {
-        args.addAll(['-metadata', 'date=${overrideTags.year}']);
-      }
-      if (overrideTags.track != null && overrideTags.track!.isNotEmpty) {
-        args.addAll(['-metadata', 'track=${overrideTags.track}']);
-      }
+      _addMetadataArg(args, 'title', overrideTags.title);
+      _addMetadataArg(args, 'artist', overrideTags.artist);
+      _addMetadataArg(args, 'album', overrideTags.album);
+      _addMetadataArg(args, 'album_artist', overrideTags.albumArtist);
+      _addMetadataArg(args, 'date', overrideTags.year);
+      _addMetadataArg(args, 'track', overrideTags.track);
+      _addMetadataArg(args, 'genre', overrideTags.genre);
     }
 
     args.add(outputPath);
     return args;
+  }
+
+  static void _addMetadataArg(List<String> args, String key, String? rawValue) {
+    final value = rawValue?.trim();
+    if (value != null && value.isNotEmpty) {
+      args.addAll(['-metadata', '$key=$value']);
+    }
   }
 }
