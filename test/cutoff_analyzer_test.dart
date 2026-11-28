@@ -71,6 +71,34 @@ void main() {
     expect(CutoffAnalyzer.summarize(List.filled(3, section)).isConclusive,
         isFalse);
   });
+  test('pink-tilted broadband with 1-band transition shoulder detects cutoff',
+      () {
+    final fullBand = CutoffAnalyzer.analyzeSection(
+        broadbandStereoSignal(pinkTilt: true), 48000, 2);
+    expect(fullBand.active, isTrue);
+    expect(fullBand.cutoffHz, isNull);
+
+    final withShoulder = CutoffAnalyzer.analyzeSection(
+        broadbandStereoSignal(
+            cutoffHz: 16750, pinkTilt: true, transitionBandHz: 250),
+        48000,
+        2);
+    expect(withShoulder.active, isTrue);
+    expect(withShoulder.cutoffHz, closeTo(16750, 250));
+    expect(CutoffAnalyzer.summarize(List.filled(3, withShoulder)).isConclusive,
+        isTrue);
+  });
+  test('gradual roll-off and sparse tonal signals remain inconclusive', () {
+    for (final order in [2, 4, 8]) {
+      final section = CutoffAnalyzer.analyzeSection(
+          gradualRolloffSignal(cornerHz: 14000, order: order), 48000, 2);
+      expect(section.active, isTrue);
+      expect(section.cutoffHz, isNull);
+    }
+    final tonal = CutoffAnalyzer.analyzeSection(sparseTonalSignal(), 48000, 1);
+    expect(tonal.active, isTrue);
+    expect(tonal.cutoffHz, isNull);
+  });
   test('short and silent samples are inconclusive', () {
     expect(CutoffAnalyzer.sectionStarts(7999), isEmpty);
     for (final pcm in [Uint8List(100), Uint8List(48000 * 8)]) {

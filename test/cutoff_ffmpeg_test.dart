@@ -88,6 +88,145 @@ void main() {
     expect(find.text('Inconclusive'), findsNothing);
     expect(tester.takeException(), isNull);
   }, skip: Platform.environment['RUN_FFMPEG_TESTS'] != '1');
+
+  for (final pinkTilt in [false, true]) {
+    test(
+        'realistic lossless vs MP3 128k/192k -> FLAC validation '
+        '(pinkTilt: $pinkTilt)', () async {
+      final directory =
+          await Directory.systemTemp.createTemp('cutoff-lossy-val-');
+      addTearDown(() async {
+        if (await directory.exists()) {
+          await directory.delete(recursive: true);
+        }
+      });
+
+      final raw = File('${directory.path}/broadband_48k_stereo.f32');
+      await raw.writeAsBytes(
+          broadbandStereoSignal(rate: 48000, seconds: 16, pinkTilt: pinkTilt));
+
+      Future<void> runFfmpeg(List<String> args) async {
+        final res = await Process.run('ffmpeg', ['-v', 'error', '-y', ...args]);
+        expect(res.exitCode, 0, reason: '${res.stderr}');
+      }
+
+      // Case A: True broadband lossless FLAC.
+      final caseAFlac = '${directory.path}/case_a_lossless.flac';
+      await runFfmpeg([
+        '-f',
+        'f32le',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        '-i',
+        raw.path,
+        '-c:a',
+        'flac',
+        '-sample_fmt',
+        's32',
+        caseAFlac,
+      ]);
+
+      // Case B: 128 kbps MP3 -> FLAC.
+      final caseBMp3 = '${directory.path}/case_b_128k.mp3';
+      final caseBFlac = '${directory.path}/case_b_128k_to_flac.flac';
+      await runFfmpeg([
+        '-f',
+        'f32le',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        '-i',
+        raw.path,
+        '-c:a',
+        'libmp3lame',
+        '-b:a',
+        '128k',
+        caseBMp3,
+      ]);
+      await runFfmpeg(['-i', caseBMp3, '-c:a', 'flac', caseBFlac]);
+
+      // Case C: 192 kbps MP3 -> FLAC.
+      final caseCMp3 = '${directory.path}/case_c_192k.mp3';
+      final caseCFlac = '${directory.path}/case_c_192k_to_flac.flac';
+      await runFfmpeg([
+        '-f',
+        'f32le',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        '-i',
+        raw.path,
+        '-c:a',
+        'libmp3lame',
+        '-b:a',
+        '192k',
+        caseCMp3,
+      ]);
+      await runFfmpeg(['-i', caseCMp3, '-c:a', 'flac', caseCFlac]);
+
+      final engine = DesktopAudioEngineService();
+
+      Future<
+          ({
+            AudioFileInfo info,
+            CutoffEstimate estimate,
+            List<int?> sections
+          })> evaluate(String label, String path) async {
+        final info = await engine.inspectFile(path);
+        expect(info.codec, 'flac');
+        expect(info.sampleRateHz, 48000);
+        expect(info.channels, 2);
+        expect(info.durationMs, closeTo(16000, 150));
+
+        final starts = CutoffAnalyzer.sectionStarts(info.durationMs);
+        final sectionCutoffs = <int?>[];
+        for (final start in starts) {
+          final decoded = await Process.run(
+            'ffmpeg',
+            FfmpegCommandBuilder.buildPcmSampleArgs(path, start),
+            stdoutEncoding: null,
+          );
+          expect(decoded.exitCode, 0, reason: '${decoded.stderr}');
+          final bytes = Uint8List.fromList(decoded.stdout as List<int>);
+          final section = CutoffAnalyzer.analyzeSection(
+              bytes, info.sampleRateHz, info.channels);
+          expect(section.active, isTrue);
+          sectionCutoffs.add(section.cutoffHz);
+        }
+        final estimate = await engine.estimateCutoff(info);
+        stdout.writeln(
+            '[$label pinkTilt=$pinkTilt] codec=${info.codec} sr=${info.sampleRateHz} '
+            'bit=${info.bitDepth} ch=${info.channels} dur=${info.durationMs}ms '
+            'active=${estimate.activeSections}/${estimate.sampledSections} '
+            'cutoff=${estimate.estimatedCutoffHz} sections=$sectionCutoffs');
+        return (info: info, estimate: estimate, sections: sectionCutoffs);
+      }
+
+      // Case A: Must not falsely trigger a lossy cutoff.
+      final resA = await evaluate('Case A lossless', caseAFlac);
+      expect(resA.estimate.isConclusive, isFalse);
+      expect(resA.estimate.activeSections, 7);
+      expect(resA.sections.every((c) => c == null), isTrue);
+
+      // Case B: MP3 128k low-pass shelf (~16.5-17.0 kHz) detected cleanly.
+      final resB = await evaluate('Case B MP3 128k -> FLAC', caseBFlac);
+      expect(resB.estimate.isConclusive, isTrue);
+      expect(resB.estimate.activeSections, 7);
+      expect(resB.estimate.estimatedCutoffHz, inInclusiveRange(16000, 17250));
+
+      // Case C: MP3 192k low-pass shelf (~18.75-19.25 kHz) detected cleanly.
+      final resC = await evaluate('Case C MP3 192k -> FLAC', caseCFlac);
+      expect(resC.estimate.isConclusive, isTrue);
+      expect(resC.estimate.activeSections, 7);
+      expect(resC.estimate.estimatedCutoffHz, inInclusiveRange(18250, 19500));
+      expect(resC.estimate.estimatedCutoffHz!,
+          greaterThan(resB.estimate.estimatedCutoffHz!));
+    }, skip: Platform.environment['RUN_FFMPEG_TESTS'] != '1');
+  }
 }
 
 class _ObservedEngine extends DesktopAudioEngineService {

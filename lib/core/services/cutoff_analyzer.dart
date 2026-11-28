@@ -164,14 +164,16 @@ class CutoffAnalyzer {
           (bands[edge] + bands[edge + 1] + bands[edge + 2] + bands[edge + 3]) /
               4;
       if (pre < peak * 0.001 || pre <= 0 || post > pre / 251.1886) continue;
-      // Require an abrupt boundary, not just a gradual spectral tilt.
+      // Require an abrupt boundary, allowing at most one 250 Hz filter
+      // transition band (-20 dB) when the preceding band stays within -10 dB.
       if (bands[edge] > bands[edge - 1] / 15.8489 ||
-          bands[edge - 1] < pre * 0.1) {
+          bands[edge - 1] < pre * 0.01 ||
+          bands[edge - 2] < pre * 0.1) {
         continue;
       }
       var supported = 0;
       for (var i = 2; i < edge; i++) {
-        if (bands[i] > peak * 0.01) supported++;
+        if (bands[i] > peak * 0.001) supported++;
       }
       if (supported < (edge - 2) * 0.7) continue;
       var tailReturns = false;
