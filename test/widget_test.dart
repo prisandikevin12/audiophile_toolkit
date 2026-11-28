@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:audiophile_toolkit/core/models/cutoff_estimate.dart';
 import 'dart:typed_data';
 
 import 'package:audiophile_toolkit/core/models/audio_file_info.dart';
@@ -18,6 +19,65 @@ void main() {
     FilePicker.platform = picker;
   });
   tearDown(FilePickerIO.registerWith);
+
+  testWidgets('Inspector header stays visible after results scroll and resize',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(500, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    picker.result = FilePickerResult([
+      PlatformFile(name: 'source.flac', size: 12, path: 'C:/music/source.flac'),
+    ]);
+    final engine = _TestAudioEngine()
+      ..cutoff = CutoffEstimate(
+          estimatedCutoffHz: 16000,
+          reason: List.filled(20, 'Bukti spektral untuk cuplikan aktif.')
+              .join(' '));
+    await tester.pumpWidget(AudiophileToolkitApp(engine: engine));
+    await tester.tap(find.text('Pilih File Audio'));
+    await tester.pumpAndSettle();
+    final initialTop = tester.getTopLeft(find.text('Audio Inspector')).dy;
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih File Audio').hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Audio Inspector')).dy, initialTop);
+    await tester.binding.setSurfaceSize(const Size(420, 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Pilih File Audio').hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Audio Inspector')).dy,
+        greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final known in [true, false]) {
+    testWidgets(
+        'Inspector displays cutoff evidence (known: $known) and retains it across tabs',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      picker.result = FilePickerResult([
+        PlatformFile(
+            name: 'source.flac', size: 12, path: 'C:/music/source.flac'),
+      ]);
+      final engine = _TestAudioEngine()
+        ..cutoff = CutoffEstimate(
+            estimatedCutoffHz: known ? 16000 : null,
+            reason: 'Alasan bukti uji');
+      await tester.pumpWidget(AudiophileToolkitApp(engine: engine));
+      await tester.tap(find.text('Pilih File Audio'));
+      await tester.pumpAndSettle();
+      expect(find.text(known ? 'Perkiraan cutoff: 16000 Hz' : 'Inconclusive'),
+          findsOneWidget);
+      expect(find.text('Alasan bukti uji'), findsOneWidget);
+      expect(find.text('96000 Hz'), findsOneWidget);
+      await tester.tap(find.text('Converter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Inspector'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alasan bukti uji'), findsOneWidget);
+      expect(engine.inspections, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('opens the Audio Inspector', (tester) async {
     await tester.pumpWidget(const AudiophileToolkitApp());
@@ -278,6 +338,11 @@ class _RecordingFilePicker extends FilePicker {
 }
 
 class _TestAudioEngine implements AudioEngineService {
+  CutoffEstimate cutoff = const CutoffEstimate(reason: 'Audio terlalu pendek.');
+  @override
+  Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
+          {void Function(double)? onProgress}) async =>
+      cutoff;
   final conversion = Completer<void>();
   int inspections = 0;
   int conversions = 0;

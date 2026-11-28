@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import '../../core/constants/audio_file_extensions.dart';
 import '../../core/models/audio_file_info.dart';
+import '../../core/models/cutoff_estimate.dart';
 import '../../core/services/audio_engine_service.dart';
 
 class InspectorScreen extends StatefulWidget {
@@ -20,6 +21,9 @@ class _InspectorScreenState extends State<InspectorScreen> {
   String? _spectrogramPath;
   String? _error;
   bool _loading = false;
+  CutoffEstimate? _cutoff;
+  double? _progress;
+  String _stage = '';
 
   Future<void> _pickAndInspect() async {
     final picked = await FilePicker.platform.pickFiles(
@@ -28,29 +32,51 @@ class _InspectorScreenState extends State<InspectorScreen> {
       allowMultiple: false,
     );
     final path = picked?.files.single.path;
-    if (path == null) return;
+    if (path == null || !mounted) return;
 
     setState(() {
       _loading = true;
       _error = null;
       _spectrogramPath = null;
+      _info = null;
+      _cutoff = null;
+      _progress = null;
+      _stage = 'Membaca metadata dan spektrogram…';
     });
 
     try {
       final info = await widget.engine.inspectFile(path);
+      if (!mounted) return;
+      setState(() => _info = info);
       final tempOut = p.join(
         Directory.systemTemp.path,
         'spect_${DateTime.now().millisecondsSinceEpoch}.png',
       );
-      final specPath = await widget.engine.generateSpectrogram(path, tempOut);
-      setState(() {
-        _info = info;
-        _spectrogramPath = specPath;
-      });
+      try {
+        final specPath = await widget.engine.generateSpectrogram(path, tempOut);
+        if (!mounted) return;
+        setState(() => _spectrogramPath = specPath);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _error = 'Spektrogram tidak tersedia: $e');
+      }
+      setState(() => _stage = 'Menganalisis cutoff dari cuplikan PCM…');
+      try {
+        final cutoff =
+            await widget.engine.estimateCutoff(info, onProgress: (value) {
+          if (mounted) setState(() => _progress = value);
+        });
+        if (mounted) setState(() => _cutoff = cutoff);
+      } catch (e) {
+        if (mounted) {
+          setState(() => _cutoff =
+              CutoffEstimate(reason: 'Analisis PCM tidak tersedia: $e'));
+        }
+      }
     } catch (e) {
-      setState(() => _error = 'Gagal memeriksa file: $e');
+      if (mounted) setState(() => _error = 'Gagal memeriksa file: $e');
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -59,7 +85,7 @@ class _InspectorScreenState extends State<InspectorScreen> {
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -79,48 +105,77 @@ class _InspectorScreenState extends State<InspectorScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading) const LinearProgressIndicator(),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.redAccent)),
-          if (_info != null) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Wrap(
-                  spacing: 24,
-                  runSpacing: 12,
-                  children: [
-                    _SpecChip('Codec', _info!.codec.toUpperCase()),
-                    _SpecChip('Sample Rate', '${_info!.sampleRateHz} Hz'),
-                    _SpecChip(
-                        'Bit Depth',
-                        _info!.bitDepth != null
-                            ? '${_info!.bitDepth}-bit'
-                            : '-'),
-                    _SpecChip('Channels', '${_info!.channels}'),
-                    _SpecChip(
-                      'Status Dasar',
-                      _info!.isLosslessCodec
-                          ? 'Lossless Container'
-                          : 'Lossy Source',
+          Expanded(
+              child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              if (_loading) ...[
+                LinearProgressIndicator(value: _progress),
+                Text(_stage),
+              ],
+              if (_error != null)
+                Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+              if (_info != null) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Wrap(
+                      spacing: 24,
+                      runSpacing: 12,
+                      children: [
+                        _SpecChip('Codec', _info!.codec.toUpperCase()),
+                        _SpecChip('Sample Rate', '${_info!.sampleRateHz} Hz'),
+                        _SpecChip(
+                            'Bit Depth',
+                            _info!.bitDepth != null
+                                ? '${_info!.bitDepth}-bit'
+                                : '-'),
+                        _SpecChip('Channels', '${_info!.channels}'),
+                        _SpecChip(
+                          'Jenis codec',
+                          _info!.isLosslessCodec
+                              ? 'Codec lossless'
+                              : 'Codec lossy',
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_spectrogramPath != null &&
-                File(_spectrogramPath!).existsSync())
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(
-                    File(_spectrogramPath!),
-                    fit: BoxFit.contain,
                   ),
                 ),
-              ),
-          ],
+                const SizedBox(height: 16),
+                if (_cutoff != null)
+                  Card(
+                      child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              _cutoff!.isConclusive
+                                  ? 'Perkiraan cutoff: ${_cutoff!.estimatedCutoffHz} Hz'
+                                  : 'Inconclusive',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          Text(_cutoff!.reason),
+                          const SizedBox(height: 8),
+                          const Text(
+                              'Petunjuk spektral saja. Mastering atau filter juga dapat membatasi frekuensi; hasil ini tidak memastikan asal lossy atau lossless.'),
+                        ]),
+                  )),
+                if (_spectrogramPath != null &&
+                    File(_spectrogramPath!).existsSync())
+                  SizedBox(
+                    height: 400,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.file(
+                        File(_spectrogramPath!),
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          )),
         ],
       ),
     );

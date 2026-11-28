@@ -1,9 +1,12 @@
 import 'dart:convert';
 import '../models/audio_file_info.dart';
+import '../models/cutoff_estimate.dart';
 
 abstract class AudioEngineService {
   Future<bool> isAvailable();
   Future<AudioFileInfo> inspectFile(String filePath);
+  Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
+      {void Function(double)? onProgress});
   Future<String> generateSpectrogram(String inputPath, String outputImagePath);
   Future<void> convertAudio({
     required String inputPath,
@@ -63,6 +66,28 @@ class FfprobeParser {
 }
 
 class FfmpegCommandBuilder {
+  static List<String> buildPcmSampleArgs(String path, double startSeconds) => [
+        '-v',
+        'error',
+        '-nostdin',
+        '-ss',
+        startSeconds.toStringAsFixed(3),
+        '-i',
+        path,
+        '-t',
+        '2',
+        '-map',
+        '0:a:0',
+        '-vn',
+        '-sn',
+        '-dn',
+        '-c:a',
+        'pcm_f32le',
+        '-f',
+        'f32le',
+        'pipe:1',
+      ];
+
   static List<String> buildSpectrogramArgs({
     required String inputPath,
     required String outputImagePath,
