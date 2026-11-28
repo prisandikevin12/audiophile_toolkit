@@ -33,53 +33,92 @@ String formatFileSize(int? bytes) {
   return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
 }
 
+String _formatSampleRateKHz(int sampleRateHz) {
+  if (sampleRateHz <= 0) return '-';
+  if (sampleRateHz % 1000 == 0) {
+    return '${sampleRateHz ~/ 1000} kHz';
+  }
+  return '${(sampleRateHz / 1000).toStringAsFixed(1)} kHz';
+}
+
+String _formatChannelLabel(int channels) {
+  if (channels == 1) return 'Mono';
+  if (channels == 2) return 'Stereo';
+  return '$channels ch';
+}
+
 String formatInspectionSummary(
   AudioFileInfo info, {
   CutoffEstimate? cutoff,
   int? fileSizeBytesOverride,
 }) {
   final fileSize = fileSizeBytesOverride ?? info.fileSizeBytes;
+  final fileName = p.basename(info.path);
+  final qualityParts = <String>[
+    if (info.sampleRateHz > 0) _formatSampleRateKHz(info.sampleRateHz),
+    if (info.bitDepth != null) '${info.bitDepth}-bit',
+    if (info.bitrateBps != null && info.bitrateBps! > 0)
+      formatBitrate(info.bitrateBps),
+    _formatChannelLabel(info.channels),
+    formatDuration(info.durationMs),
+  ];
+  final sizeSuffix = fileSize != null ? ' (${formatFileSize(fileSize)})' : '';
+
   final lines = <String>[
-    'File: ${p.basename(info.path)}',
-    'Path: ${info.path}',
+    'Ringkasan Cepat',
+    'File: $fileName',
+    'Format: ${info.codec.toUpperCase()} (${info.isLosslessCodec ? 'Lossless' : 'Lossy'})',
+    'Kualitas: ${qualityParts.join(' / ')}$sizeSuffix',
+  ];
+
+  if (cutoff != null) {
+    final quickCutoff = cutoff.isConclusive
+        ? 'Perkiraan batas frekuensi di sekitar ${cutoff.estimatedCutoffHz} Hz. ${cutoff.reason}'
+        : 'Belum dapat disimpulkan (Inconclusive). ${cutoff.reason}';
+    lines.add(
+      'Analisis Spektrum: $quickCutoff '
+      '(Catatan: petunjuk spektral saja, bukan bukti pasti 100% asal lossless/lossy.)',
+    );
+  }
+
+  lines.addAll([
+    '',
+    'Detail Teknis',
+    'Lokasi: ${info.path}',
     'Codec: ${info.codec.toUpperCase()} (${info.isLosslessCodec ? 'Codec lossless' : 'Codec lossy'})',
     'Sample Rate: ${info.sampleRateHz} Hz',
     'Bit Depth: ${info.bitDepth != null ? '${info.bitDepth}-bit' : '-'}',
     'Channels: ${info.channels}',
     'Bitrate: ${formatBitrate(info.bitrateBps)}',
-    'Duration: ${formatDuration(info.durationMs)}',
-    'File Size: ${formatFileSize(fileSize)}',
-  ];
-
-  if (cutoff != null) {
-    lines.add(
-      'Spectral Cutoff: ${cutoff.isConclusive ? '${cutoff.estimatedCutoffHz} Hz' : 'Inconclusive'}',
-    );
-    lines.add('Cutoff Note: ${cutoff.reason}');
-  }
+    'Durasi: ${formatDuration(info.durationMs)}',
+    'Ukuran File: ${formatFileSize(fileSize)}',
+    if (cutoff != null)
+      'Perkiraan Cutoff: ${cutoff.isConclusive ? '${cutoff.estimatedCutoffHz} Hz' : 'Inconclusive'}',
+    '',
+  ]);
 
   final tags = info.tags;
   final tagLines = <String>[
     if (tags.title != null && tags.title!.trim().isNotEmpty)
-      '  Title: ${tags.title!.trim()}',
+      'Title: ${tags.title!.trim()}',
     if (tags.artist != null && tags.artist!.trim().isNotEmpty)
-      '  Artist: ${tags.artist!.trim()}',
+      'Artist: ${tags.artist!.trim()}',
     if (tags.album != null && tags.album!.trim().isNotEmpty)
-      '  Album: ${tags.album!.trim()}',
+      'Album: ${tags.album!.trim()}',
     if (tags.albumArtist != null && tags.albumArtist!.trim().isNotEmpty)
-      '  Album Artist: ${tags.albumArtist!.trim()}',
+      'Album Artist: ${tags.albumArtist!.trim()}',
     if (tags.track != null && tags.track!.trim().isNotEmpty)
-      '  Track: ${tags.track!.trim()}',
+      'Track: ${tags.track!.trim()}',
     if (tags.year != null && tags.year!.trim().isNotEmpty)
-      '  Year / Date: ${tags.year!.trim()}',
+      'Year / Date: ${tags.year!.trim()}',
     if (tags.genre != null && tags.genre!.trim().isNotEmpty)
-      '  Genre: ${tags.genre!.trim()}',
+      'Genre: ${tags.genre!.trim()}',
   ];
 
   if (tagLines.isEmpty) {
-    lines.add('Metadata Tags: None');
+    lines.add('Metadata Tags: Tidak ada');
   } else {
-    lines.add('Metadata Tags:');
+    lines.add('Metadata Tags');
     lines.addAll(tagLines);
   }
 

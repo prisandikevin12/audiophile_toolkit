@@ -53,17 +53,30 @@ void main() {
       );
 
       final report = formatInspectionSummary(info, cutoff: cutoff);
+      expect(report, startsWith('Ringkasan Cepat\n'));
       expect(report, contains('File: 花になって.flac'));
+      expect(report, contains('Format: FLAC (Lossless)'));
+      expect(
+        report,
+        contains(
+            'Kualitas: 96 kHz / 24-bit / 2850 kbps / Stereo / 04:05 (5.00 MB)'),
+      );
+      expect(
+        report,
+        contains(
+            'Analisis Spektrum: Perkiraan batas frekuensi di sekitar 16750 Hz.'),
+      );
+      expect(report, contains('Detail Teknis'));
       expect(report, contains('Codec: FLAC (Codec lossless)'));
       expect(report, contains('Sample Rate: 96000 Hz'));
       expect(report, contains('Bit Depth: 24-bit'));
       expect(report, contains('Bitrate: 2850 kbps'));
-      expect(report, contains('Duration: 04:05'));
-      expect(report, contains('File Size: 5.00 MB'));
-      expect(report, contains('Spectral Cutoff: 16750 Hz'));
-      expect(report, contains('  Title: 花になって'));
-      expect(report, contains('  Artist: 緑黄色社会'));
-      expect(report, contains('  Year / Date: 2023'));
+      expect(report, contains('Durasi: 04:05'));
+      expect(report, contains('Ukuran File: 5.00 MB'));
+      expect(report, contains('Perkiraan Cutoff: 16750 Hz'));
+      expect(report, contains('Title: 花になって'));
+      expect(report, contains('Artist: 緑黄色社会'));
+      expect(report, contains('Year / Date: 2023'));
       expect(report, isNot(contains('Album:')));
 
       const untagged = AudioFileInfo(
@@ -75,10 +88,16 @@ void main() {
       );
       final untaggedReport = formatInspectionSummary(
         untagged,
-        cutoff: const CutoffEstimate(reason: 'Bukti kurang.'),
+        cutoff:
+            const CutoffEstimate(reason: 'Tidak ditemukan batas potong tajam.'),
       );
-      expect(untaggedReport, contains('Spectral Cutoff: Inconclusive'));
-      expect(untaggedReport, contains('Metadata Tags: None'));
+      expect(untaggedReport, contains('Kualitas: 44.1 kHz / Stereo / 00:10'));
+      expect(
+        untaggedReport,
+        contains('Analisis Spektrum: Belum dapat disimpulkan (Inconclusive).'),
+      );
+      expect(untaggedReport, contains('Perkiraan Cutoff: Inconclusive'));
+      expect(untaggedReport, contains('Metadata Tags: Tidak ada'));
     });
   });
 }

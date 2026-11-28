@@ -570,15 +570,22 @@ void main() {
     expect(find.text('04:05'), findsOneWidget);
     expect(find.text('2850 kbps'), findsOneWidget);
     expect(find.text('5.00 MB'), findsOneWidget);
+    expect(find.text('Durasi'), findsOneWidget);
+    expect(find.text('Ukuran File'), findsOneWidget);
+    expect(
+      find.byTooltip('Total panjang waktu pemutaran audio.'),
+      findsOneWidget,
+    );
 
     // Copy summary to clipboard.
     await tester.tap(find.text('Salin Ringkasan'));
     await tester.pumpAndSettle();
+    expect(copiedClipboardText, contains('Ringkasan Cepat'));
     expect(copiedClipboardText, contains('File: master_track.flac'));
     expect(copiedClipboardText, contains('2850 kbps'));
     expect(copiedClipboardText, contains('04:05'));
     expect(copiedClipboardText, contains('5.00 MB'));
-    expect(copiedClipboardText, contains('Spectral Cutoff: 16750 Hz'));
+    expect(copiedClipboardText, contains('Perkiraan Cutoff: 16750 Hz'));
     expect(copiedClipboardText, contains('Title: 花になって'));
     expect(find.text('Ringkasan teknis disalin ke clipboard.'), findsOneWidget);
 
@@ -588,12 +595,19 @@ void main() {
     expect(File(savedSpecPath).existsSync(), isTrue);
 
     // Open and close zoomable spectrogram lightbox dialog.
-    final inspectorScrollable = find.byType(Scrollable).first;
+    final inspectorScrollable = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       find.text('Klik spektrogram untuk memperbesar (zoom).'),
       250,
       scrollable: inspectorScrollable,
     );
+    await tester.ensureVisible(find.byType(Image).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(Image).first);
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
@@ -688,6 +702,64 @@ void main() {
     expect(find.byKey(const ValueKey('batch_bitrate_opus')), findsOneWidget);
     expect(find.text('192 kbps'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'empty states render cleanly on narrow 420x600 and standard 1280x800 windows with working CTAs',
+      (tester) async {
+    for (final size in const [Size(420, 600), Size(1280, 800)]) {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      picker.calls = 0;
+      await tester.pumpWidget(
+        AudiophileToolkitApp(
+          key: ValueKey(size),
+          engine: _TestAudioEngine(),
+          outputFiles: _TestOutputFiles(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Inspector empty state + working CTA.
+      expect(find.text('Belum ada file audio yang diperiksa'), findsOneWidget);
+      await tester.ensureVisible(find.text('Buka File untuk Diperiksa'));
+      await tester.tap(find.text('Buka File untuk Diperiksa'));
+      await tester.pump();
+      expect(picker.calls, 1);
+
+      // Converter Single File empty state + working CTA.
+      await tester.tap(find.text('Converter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pilih file audio untuk dikonversi'), findsOneWidget);
+      await tester.ensureVisible(find.text('Pilih File Audio Sumber'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pilih File Audio Sumber'));
+      await tester.pump();
+      expect(picker.calls, 2);
+
+      // Converter Batch Queue empty state + working CTA.
+      await tester.tap(find.text('Batch Queue'));
+      await tester.pumpAndSettle();
+      final batchScrollable = find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Pilih Beberapa File Audio'),
+        200,
+        scrollable: batchScrollable,
+      );
+      await tester.ensureVisible(find.text('Pilih Beberapa File Audio'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pilih Beberapa File Audio'));
+      await tester.pump();
+      expect(picker.calls, 3);
+      expect(picker.allowMultiple, isTrue);
+      expect(tester.takeException(), isNull);
+    }
   });
 }
 

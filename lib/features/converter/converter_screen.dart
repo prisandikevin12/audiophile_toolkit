@@ -7,6 +7,8 @@ import '../../core/models/conversion_queue_item.dart';
 import '../../core/services/audio_engine_service.dart';
 import '../../core/services/batch_conversion_runner.dart';
 import '../../core/services/output_file_service.dart';
+import '../../core/theme/studio_theme.dart';
+import '../../core/theme/studio_widgets.dart';
 
 enum _ConverterMode { single, batch }
 
@@ -420,7 +422,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -428,7 +430,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 16,
-            runSpacing: 12,
+            runSpacing: 10,
             children: [
               Text(
                 'Lossless-Aware Converter',
@@ -436,7 +438,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
               ),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
+                spacing: 10,
                 runSpacing: 8,
                 children: [
                   SegmentedButton<_ConverterMode>(
@@ -444,12 +446,12 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       ButtonSegment(
                         value: _ConverterMode.single,
                         label: Text('Single File'),
-                        icon: Icon(Icons.audio_file),
+                        icon: Icon(Icons.audio_file, size: 17),
                       ),
                       ButtonSegment(
                         value: _ConverterMode.batch,
                         label: Text('Batch Queue'),
-                        icon: Icon(Icons.queue_music),
+                        icon: Icon(Icons.queue_music, size: 17),
                       ),
                     ],
                     selected: {_mode},
@@ -460,14 +462,14 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   if (_mode == _ConverterMode.single)
                     FilledButton.icon(
                       onPressed: _busy ? null : _pickSource,
-                      icon: const Icon(Icons.folder_open),
+                      icon: const Icon(Icons.folder_open, size: 18),
                       label: const Text('Pilih Sumber'),
                     ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Expanded(
             child: _mode == _ConverterMode.single
                 ? _buildSingleFileView(context)
@@ -482,166 +484,282 @@ class _ConverterScreenState extends State<ConverterScreen> {
     final showUpscaleWarning = _sourceInfo != null &&
         !_sourceInfo!.isLosslessCodec &&
         _targetFormat.isLossless;
+    final isErrorStatus = _statusMessage != null &&
+        (_statusMessage!.startsWith('Gagal') ||
+            _statusMessage!.contains('file sumber tetap aman'));
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
         if (_loadingSource) ...[
-          const LinearProgressIndicator(),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Membaca metadata file sumber…',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  const ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(4)),
+                    child: LinearProgressIndicator(),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
         ],
+        if (!_loadingSource && _sourceInfo == null && _statusMessage == null)
+          StudioEmptyStateCard(
+            icon: Icons.swap_horiz,
+            title: 'Pilih file audio untuk dikonversi',
+            description:
+                'Konversi lokal ke FLAC, WAV, ALAC, Opus, atau MP3 sambil menyunting tag metadata dan menjaga file sumber tetap aman.',
+            actionLabel: 'Pilih File Audio Sumber',
+            actionIcon: Icons.folder_open,
+            onAction: _pickSource,
+          ),
         if (_sourceInfo != null) ...[
-          Text(
-              'File: ${_sourceInfo!.path} (${_sourceInfo!.codec.toUpperCase()})'),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<AudioOutputFormat>(
-            key: const ValueKey('single_format_dropdown'),
-            initialValue: _targetFormat,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Format Output',
-              border: OutlineInputBorder(),
-            ),
-            items: AudioOutputFormat.values
-                .map((f) => DropdownMenuItem(
-                      value: f,
-                      child: Text(f.label, overflow: TextOverflow.ellipsis),
-                    ))
-                .toList(),
-            onChanged: _busy
-                ? null
-                : (val) {
-                    if (val != null) {
-                      setState(() {
-                        _targetFormat = val;
-                        _targetBitrateKbps = val.defaultBitrateKbps;
-                      });
-                    }
-                  },
-          ),
-          if (_targetFormat.supportedBitratesKbps.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            DropdownButtonFormField<int>(
-              key: ValueKey('single_bitrate_${_targetFormat.name}'),
-              initialValue:
-                  _targetBitrateKbps ?? _targetFormat.defaultBitrateKbps,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Bitrate / Kualitas',
-                border: OutlineInputBorder(),
-              ),
-              items: _targetFormat.supportedBitratesKbps
-                  .map((kbps) => DropdownMenuItem(
-                        value: kbps,
-                        child:
-                            Text('$kbps kbps', overflow: TextOverflow.ellipsis),
-                      ))
-                  .toList(),
-              onChanged: _busy
-                  ? null
-                  : (val) {
-                      if (val != null) {
-                        setState(() => _targetBitrateKbps = val);
-                      }
-                    },
-            ),
-          ],
-          if (showUpscaleWarning) ...[
-            const SizedBox(height: 12),
-            const Card(
-              color: Color(0x33FFA000),
-              child: Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Peringatan: Sumber berformat lossy. Mengonversi ke format lossless hanya memperbesar ukuran file tanpa mengembalikan detail audio yang hilang.',
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          TextField(
-            enabled: !_busy,
-            controller: _titleCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Title', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            enabled: !_busy,
-            controller: _artistCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Artist', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            enabled: !_busy,
-            controller: _albumCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Album', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            enabled: !_busy,
-            controller: _albumArtistCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Album Artist', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final trackField = TextField(
-                enabled: !_busy,
-                controller: _trackCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Track', border: OutlineInputBorder()),
-              );
-              final yearField = TextField(
-                enabled: !_busy,
-                controller: _yearCtrl,
-                decoration: const InputDecoration(
-                    labelText: 'Year / Date', border: OutlineInputBorder()),
-              );
-              if (constraints.maxWidth < 360) {
-                return Column(
-                  children: [
-                    trackField,
-                    const SizedBox(height: 12),
-                    yearField,
-                  ],
-                );
-              }
-              return Row(
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: trackField),
-                  const SizedBox(width: 12),
-                  Expanded(child: yearField),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: [
+                      Text(
+                        'File: ${_sourceInfo!.path} (${_sourceInfo!.codec.toUpperCase()})',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      StudioStatusPill(
+                        label:
+                            _sourceInfo!.isLosslessCodec ? 'Lossless' : 'Lossy',
+                        foreground: _sourceInfo!.isLosslessCodec
+                            ? StudioColors.emerald
+                            : StudioColors.amber,
+                        background: _sourceInfo!.isLosslessCodec
+                            ? StudioColors.emeraldBg
+                            : StudioColors.amberBg,
+                        icon: _sourceInfo!.isLosslessCodec
+                            ? Icons.verified_outlined
+                            : Icons.compress,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<AudioOutputFormat>(
+                    key: const ValueKey('single_format_dropdown'),
+                    initialValue: _targetFormat,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Format Output',
+                    ),
+                    items: AudioOutputFormat.values
+                        .map((f) => DropdownMenuItem(
+                              value: f,
+                              child: Text(f.label,
+                                  overflow: TextOverflow.ellipsis),
+                            ))
+                        .toList(),
+                    onChanged: _busy
+                        ? null
+                        : (val) {
+                            if (val != null) {
+                              setState(() {
+                                _targetFormat = val;
+                                _targetBitrateKbps = val.defaultBitrateKbps;
+                              });
+                            }
+                          },
+                  ),
+                  if (_targetFormat.supportedBitratesKbps.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<int>(
+                      key: ValueKey('single_bitrate_${_targetFormat.name}'),
+                      initialValue: _targetBitrateKbps ??
+                          _targetFormat.defaultBitrateKbps,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Bitrate / Kualitas',
+                      ),
+                      items: _targetFormat.supportedBitratesKbps
+                          .map((kbps) => DropdownMenuItem(
+                                value: kbps,
+                                child: Text(
+                                  '$kbps kbps',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tabularTextStyle(null),
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: _busy
+                          ? null
+                          : (val) {
+                              if (val != null) {
+                                setState(() => _targetBitrateKbps = val);
+                              }
+                            },
+                    ),
+                  ],
+                  if (showUpscaleWarning) ...[
+                    const SizedBox(height: 12),
+                    const StudioWarningBanner(
+                      message:
+                          'Peringatan: Sumber berformat lossy. Mengonversi ke format lossless hanya memperbesar ukuran file tanpa mengembalikan detail audio yang hilang.',
+                    ),
+                  ],
                 ],
-              );
-            },
+              ),
+            ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            enabled: !_busy,
-            controller: _genreCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Genre', border: OutlineInputBorder()),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const StudioSectionHeader(
+                    title: 'Metadata Tags',
+                    icon: Icons.sell_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    enabled: !_busy,
+                    controller: _titleCtrl,
+                    decoration: const InputDecoration(labelText: 'Title'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    enabled: !_busy,
+                    controller: _artistCtrl,
+                    decoration: const InputDecoration(labelText: 'Artist'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    enabled: !_busy,
+                    controller: _albumCtrl,
+                    decoration: const InputDecoration(labelText: 'Album'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    enabled: !_busy,
+                    controller: _albumArtistCtrl,
+                    decoration:
+                        const InputDecoration(labelText: 'Album Artist'),
+                  ),
+                  const SizedBox(height: 10),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final trackField = TextField(
+                        enabled: !_busy,
+                        controller: _trackCtrl,
+                        decoration: const InputDecoration(labelText: 'Track'),
+                      );
+                      final yearField = TextField(
+                        enabled: !_busy,
+                        controller: _yearCtrl,
+                        decoration:
+                            const InputDecoration(labelText: 'Year / Date'),
+                      );
+                      if (constraints.maxWidth < 360) {
+                        return Column(
+                          children: [
+                            trackField,
+                            const SizedBox(height: 10),
+                            yearField,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: trackField),
+                          const SizedBox(width: 10),
+                          Expanded(child: yearField),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    enabled: !_busy,
+                    controller: _genreCtrl,
+                    decoration: const InputDecoration(labelText: 'Genre'),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _busy ? null : _convert,
-            child: Text(_converting ? 'Mengonversi...' : 'Simpan Sebagai…'),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.icon(
+                onPressed: _busy ? null : _convert,
+                icon: Icon(
+                  _converting ? Icons.hourglass_top : Icons.save_as_outlined,
+                  size: 18,
+                ),
+                label: Text(_converting ? 'Mengonversi...' : 'Simpan Sebagai…'),
+              ),
+              if (_completedOutputPath != null)
+                TextButton.icon(
+                  onPressed: _openOutputLocation,
+                  icon: const Icon(Icons.folder_open, size: 18),
+                  label: const Text('Buka Lokasi File'),
+                ),
+            ],
           ),
         ],
         if (_statusMessage != null) ...[
-          const SizedBox(height: 16),
-          Text(_statusMessage!),
+          const SizedBox(height: 12),
+          if (isErrorStatus)
+            StudioErrorBanner(message: _statusMessage!)
+          else
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: StudioColors.emeraldBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: StudioColors.emerald.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(
+                      Icons.check_circle_outline,
+                      color: StudioColors.emerald,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _statusMessage!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: StudioColors.textPrimary,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
-        if (_completedOutputPath != null)
-          TextButton.icon(
-            onPressed: _openOutputLocation,
-            icon: const Icon(Icons.folder_open),
-            label: const Text('Buka Lokasi File'),
-          ),
       ],
     );
   }
@@ -666,38 +784,69 @@ class _ConverterScreenState extends State<ConverterScreen> {
       padding: EdgeInsets.zero,
       children: [
         Wrap(
-          spacing: 12,
+          spacing: 10,
           runSpacing: 8,
           children: [
             FilledButton.icon(
               onPressed: _batchRunning ? null : _pickBatchFiles,
-              icon: const Icon(Icons.playlist_add),
+              icon: const Icon(Icons.playlist_add, size: 18),
               label: const Text('Tambah File'),
             ),
             OutlinedButton.icon(
               onPressed: _batchRunning ? null : _pickBatchOutputDirectory,
-              icon: const Icon(Icons.create_new_folder_outlined),
+              icon: const Icon(Icons.create_new_folder_outlined, size: 18),
               label: const Text('Pilih Folder Output'),
             ),
             TextButton.icon(
               onPressed: (_batchRunning || _batchItems.isEmpty)
                   ? null
                   : _clearBatchQueue,
-              icon: const Icon(Icons.clear_all),
+              icon: const Icon(Icons.clear_all, size: 18),
               label: const Text('Kosongkan Antrean'),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Folder Output: ${_batchOutputDir ?? 'Belum dipilih'}',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: StudioColors.surfaceInset,
+                    borderRadius: BorderRadius.circular(8),
+                    border: const Border.fromBorderSide(
+                      BorderSide(color: StudioColors.borderSubtle),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.folder_outlined,
+                        size: 16,
+                        color: StudioColors.textSecondary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Folder Output: ${_batchOutputDir ?? 'Belum dipilih'}',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: _batchOutputDir != null
+                                        ? StudioColors.textPrimary
+                                        : StudioColors.textSecondary,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<AudioOutputFormat>(
@@ -706,7 +855,6 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Format Output Batch',
-                    border: OutlineInputBorder(),
                   ),
                   items: AudioOutputFormat.values
                       .map((f) => DropdownMenuItem(
@@ -737,13 +885,15 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Bitrate / Kualitas Batch',
-                      border: OutlineInputBorder(),
                     ),
                     items: _batchFormat.supportedBitratesKbps
                         .map((kbps) => DropdownMenuItem(
                               value: kbps,
-                              child: Text('$kbps kbps',
-                                  overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                '$kbps kbps',
+                                overflow: TextOverflow.ellipsis,
+                                style: tabularTextStyle(null),
+                              ),
                             ))
                         .toList(),
                     onChanged: _batchRunning
@@ -806,66 +956,97 @@ class _ConverterScreenState extends State<ConverterScreen> {
         ),
         if (showBatchUpscaleWarning) ...[
           const SizedBox(height: 12),
-          Card(
-            color: const Color(0x33FFA000),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
+          StudioWarningBanner(
+            message:
                 'Peringatan: $lossyCount file dalam antrean berformat lossy. Mengonversi ke format lossless hanya memperbesar ukuran file tanpa mengembalikan detail audio yang hilang.',
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (total > 0) ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: (_probingBatch &&
+                              !_batchRunning &&
+                              processedCount == 0)
+                          ? null
+                          : processedCount / total,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Progres: $processedCount / $total'
+                    '${processedCount > 0 ? ' (Selesai: $doneCount, Dilewati: $skippedCount, Gagal: $failedCount)' : ''}'
+                    '${_batchCancelled ? ' • Dibatalkan' : ''}',
+                    style: tabularTextStyle(
+                      Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: StudioColors.textPrimary,
+                          ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: (!_batchRunning &&
+                                _batchOutputDir != null &&
+                                hasPending)
+                            ? _startBatch
+                            : null,
+                        icon: const Icon(Icons.play_arrow, size: 18),
+                        label: const Text('Mulai Batch'),
+                      ),
+                      if (_batchRunning)
+                        OutlinedButton.icon(
+                          onPressed: _cancellingBatch ? null : _cancelBatch,
+                          icon: const Icon(Icons.stop, size: 18),
+                          label: Text(
+                              _cancellingBatch ? 'Membatalkan…' : 'Batalkan'),
+                        ),
+                      if (_batchOutputDir != null && doneCount > 0)
+                        TextButton.icon(
+                          onPressed: _openBatchOutputDirectory,
+                          icon: const Icon(Icons.folder_open, size: 18),
+                          label: const Text('Buka Folder Output'),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-        const SizedBox(height: 16),
-        if (total > 0) ...[
-          LinearProgressIndicator(
-            value: (_probingBatch && !_batchRunning && processedCount == 0)
-                ? null
-                : processedCount / total,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Progres: $processedCount / $total'
-            '${processedCount > 0 ? ' (Selesai: $doneCount, Dilewati: $skippedCount, Gagal: $failedCount)' : ''}'
-            '${_batchCancelled ? ' • Dibatalkan' : ''}',
+          const SizedBox(height: 12),
+        ] else ...[
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              FilledButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.play_arrow, size: 18),
+                label: const Text('Mulai Batch'),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
         ],
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            FilledButton.icon(
-              onPressed:
-                  (!_batchRunning && _batchOutputDir != null && hasPending)
-                      ? _startBatch
-                      : null,
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('Mulai Batch'),
-            ),
-            if (_batchRunning)
-              OutlinedButton.icon(
-                onPressed: _cancellingBatch ? null : _cancelBatch,
-                icon: const Icon(Icons.stop),
-                label: Text(_cancellingBatch ? 'Membatalkan…' : 'Batalkan'),
-              ),
-            if (_batchOutputDir != null && doneCount > 0)
-              TextButton.icon(
-                onPressed: _openBatchOutputDirectory,
-                icon: const Icon(Icons.folder_open),
-                label: const Text('Buka Folder Output'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
         if (_batchItems.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
+          StudioEmptyStateCard(
+            icon: Icons.queue_music,
+            title: 'Antrean konversi masih kosong',
+            description:
                 'Belum ada file dalam antrean. Klik "Tambah File" untuk memilih beberapa file audio.',
-              ),
-            ),
+            actionLabel: 'Pilih Beberapa File Audio',
+            actionIcon: Icons.playlist_add,
+            onAction: _pickBatchFiles,
           )
         else
           for (final item in _batchItems)
@@ -895,12 +1076,37 @@ class _BatchQueueItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusLabel, statusColor) = switch (item.status) {
-      BatchItemStatus.pending => ('Pending', Colors.grey),
-      BatchItemStatus.converting => ('Converting', Colors.lightBlueAccent),
-      BatchItemStatus.done => ('Done', Colors.tealAccent),
-      BatchItemStatus.skipped => ('Skipped', Colors.amberAccent),
-      BatchItemStatus.failed => ('Failed', Colors.redAccent),
+    final (statusLabel, statusFg, statusBg, statusIcon) = switch (item.status) {
+      BatchItemStatus.pending => (
+          'Pending',
+          StudioColors.textSecondary,
+          StudioColors.neutralPillBg,
+          Icons.schedule,
+        ),
+      BatchItemStatus.converting => (
+          'Converting',
+          StudioColors.sky,
+          StudioColors.skyBg,
+          Icons.sync,
+        ),
+      BatchItemStatus.done => (
+          'Done',
+          StudioColors.emerald,
+          StudioColors.emeraldBg,
+          Icons.check_circle_outline,
+        ),
+      BatchItemStatus.skipped => (
+          'Skipped',
+          StudioColors.amber,
+          StudioColors.amberBg,
+          Icons.skip_next,
+        ),
+      BatchItemStatus.failed => (
+          'Failed',
+          StudioColors.coralRed,
+          StudioColors.coralRedBg,
+          Icons.error_outline,
+        ),
     };
 
     return Card(
@@ -922,22 +1128,27 @@ class _BatchQueueItemCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Wrap(
-                        spacing: 8,
+                        spacing: 6,
                         runSpacing: 4,
                         children: [
-                          _StatusBadge(
+                          StudioStatusPill(
                             label: statusLabel,
-                            color: statusColor,
+                            foreground: statusFg,
+                            background: statusBg,
+                            icon: statusIcon,
                           ),
                           if (item.info != null)
-                            _StatusBadge(
+                            StudioStatusPill(
                               label: item.info!.codec.toUpperCase(),
-                              color: Colors.white70,
+                              foreground: StudioColors.textPrimary,
+                              background: StudioColors.surfaceInset,
                             ),
                           if (item.isLossy)
-                            const _StatusBadge(
+                            const StudioStatusPill(
                               label: 'Lossy',
-                              color: Colors.amberAccent,
+                              foreground: StudioColors.amber,
+                              background: StudioColors.amberBg,
+                              icon: Icons.compress,
                             ),
                         ],
                       ),
@@ -955,33 +1166,15 @@ class _BatchQueueItemCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 item.message!,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: item.status == BatchItemStatus.failed
+                          ? StudioColors.coralRed
+                          : StudioColors.textSecondary,
+                    ),
               ),
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
       ),
     );
   }

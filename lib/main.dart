@@ -3,6 +3,7 @@ import 'core/models/audio_file_info.dart';
 import 'core/services/audio_engine_service.dart';
 import 'core/services/output_file_service.dart';
 import 'core/services/desktop_audio_engine_service.dart';
+import 'core/theme/studio_theme.dart';
 import 'features/converter/converter_screen.dart';
 import 'features/inspector/inspector_screen.dart';
 
@@ -21,11 +22,8 @@ class AudiophileToolkitApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Audiophile Toolkit',
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF00BFA5),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: buildStudioTheme(),
       home: HomeShell(engine: engine, outputFiles: outputFiles),
     );
   }
@@ -79,13 +77,38 @@ class _HomeShellState extends State<HomeShell> {
             selectedIndex: _index,
             onDestinationSelected: (i) => setState(() => _index = i),
             labelType: NavigationRailLabelType.all,
+            minWidth: 80,
+            leading: Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 16),
+              child: Tooltip(
+                message: 'Audiophile Toolkit v0.1',
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: StudioColors.accentTint,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: StudioColors.accent.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.equalizer,
+                    color: StudioColors.accent,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
             destinations: const [
               NavigationRailDestination(
                 icon: Icon(Icons.graphic_eq),
+                selectedIcon: Icon(Icons.graphic_eq),
                 label: Text('Inspector'),
               ),
               NavigationRailDestination(
                 icon: Icon(Icons.swap_horiz),
+                selectedIcon: Icon(Icons.swap_horiz),
                 label: Text('Converter'),
               ),
             ],

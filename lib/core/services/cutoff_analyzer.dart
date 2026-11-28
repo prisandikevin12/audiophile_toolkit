@@ -33,26 +33,32 @@ class CutoffAnalyzer {
           sampledSections: sections.length,
         );
     if (active.length < 3) {
-      return unknown(
-          'Bukti kurang: hanya ${active.length} dari ${sections.length} '
-          'cuplikan cukup aktif; diperlukan minimal 3. Audio mungkin hening atau terlalu singkat.');
+      return unknown('Bagian audio yang cukup keras terlalu sedikit '
+          '(hanya ${active.length} dari ${sections.length} cuplikan; minimal 3). '
+          'Audio mungkin terlalu singkat atau banyak bagian hening.');
     }
     if (active.any((s) => s.cutoffHz == null)) {
-      return unknown('Penurunan energi tajam tidak ditemukan secara konsisten '
-          'di semua ${active.length} cuplikan aktif. Broadband, roll-off alami, '
-          'atau materi tonal tidak cukup untuk memperkirakan cutoff.');
+      return unknown(
+          'Tidak ditemukan batas potong tajam di semua ${active.length} bagian lagu yang diperiksa. '
+          'Spektrum audio tampak mengalir alami hingga frekuensi atas atau hanya menurun perlahan, '
+          'sehingga titik cutoff tidak bisa disimpulkan.');
     }
     final cutoffs = active.map((s) => s.cutoffHz!).toList()..sort();
     if (cutoffs.last - cutoffs.first > consistencyHz) {
-      return unknown('Penurunan energi tidak konsisten antarbagian: '
-          '${cutoffs.first}–${cutoffs.last} Hz (selisih melebihi $consistencyHz Hz).');
+      return unknown(
+          'Batas frekuensi tinggi berubah-ubah di bagian lagu yang berbeda '
+          '(${cutoffs.first} sampai ${cutoffs.last} Hz, selisih melebihi $consistencyHz Hz), '
+          'sehingga tidak cukup konsisten untuk menyimpulkan cutoff.');
     }
+    final estimatedHz = cutoffs[cutoffs.length ~/ 2];
     return CutoffEstimate(
-      estimatedCutoffHz: cutoffs[cutoffs.length ~/ 2],
-      reason: 'Penurunan energi minimal 24 dB teramati pada ${active.length} '
-          'cuplikan aktif dari ${sections.length} cuplikan, dengan lokasi '
-          'tepi berbeda tidak lebih dari $consistencyHz Hz. Resolusi pelaporan '
-          '$bandHz Hz; ini petunjuk spektral, bukan bukti asal lossy/lossless.',
+      estimatedCutoffHz: estimatedHz,
+      reason:
+          'Frekuensi tinggi turun tajam di sekitar $estimatedHz Hz secara konsisten '
+          'di ${active.length} dari ${sections.length} bagian lagu yang diperiksa '
+          '(selisih maksimal $consistencyHz Hz, langkah pelaporan $bandHz Hz). '
+          'Pola seperti ini sering muncul pada audio yang pernah dikompresi (misalnya MP3), '
+          'tetapi juga bisa berasal dari proses mastering atau filter rekaman.',
       activeSections: active.length,
       sampledSections: sections.length,
     );

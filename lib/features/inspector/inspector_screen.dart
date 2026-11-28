@@ -8,6 +8,8 @@ import '../../core/models/audio_file_info.dart';
 import '../../core/models/cutoff_estimate.dart';
 import '../../core/services/audio_engine_service.dart';
 import '../../core/services/output_file_service.dart';
+import '../../core/theme/studio_theme.dart';
+import '../../core/theme/studio_widgets.dart';
 import '../../core/utils/audio_formatters.dart';
 
 class InspectorScreen extends StatefulWidget {
@@ -221,7 +223,7 @@ class _InspectorScreenState extends State<InspectorScreen> {
         _spectrogramPath != null && File(_spectrogramPath!).existsSync();
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -229,7 +231,7 @@ class _InspectorScreenState extends State<InspectorScreen> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 16,
-            runSpacing: 12,
+            runSpacing: 10,
             children: [
               Text(
                 'Audio Inspector',
@@ -237,156 +239,314 @@ class _InspectorScreenState extends State<InspectorScreen> {
               ),
               FilledButton.icon(
                 onPressed: _loading ? null : _pickAndInspect,
-                icon: const Icon(Icons.audio_file),
+                icon: const Icon(Icons.audio_file, size: 18),
                 label: const Text('Pilih File Audio'),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Expanded(
-              child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              if (_loading) ...[
-                LinearProgressIndicator(value: _progress),
-                Text(_stage),
-              ],
-              if (_error != null)
-                Text(_error!, style: const TextStyle(color: Colors.redAccent)),
-              if (_info != null) ...[
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Tooltip(
-                          message: _info!.path,
-                          child: Text(
-                            p.basename(_info!.path),
-                            style: Theme.of(context).textTheme.titleMedium,
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                if (_loading) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _stage,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ),
+                              if (_progress != null)
+                                Text(
+                                  '${(_progress! * 100).round()}%',
+                                  style: tabularTextStyle(
+                                    Theme.of(context).textTheme.labelMedium,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(value: _progress),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_error != null) ...[
+                  StudioErrorBanner(message: _error!),
+                  const SizedBox(height: 12),
+                ],
+                if (!_loading && _info == null && _error == null)
+                  StudioEmptyStateCard(
+                    icon: Icons.graphic_eq,
+                    title: 'Belum ada file audio yang diperiksa',
+                    description:
+                        'Pilih file audio lokal untuk memeriksa spesifikasi teknis, tag metadata, perkiraan batas frekuensi (cutoff), dan spektrogram.',
+                    actionLabel: 'Buka File untuk Diperiksa',
+                    actionIcon: Icons.audio_file,
+                    onAction: _pickAndInspect,
+                  ),
+                if (_info != null) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 6,
+                            children: [
+                              Tooltip(
+                                message: _info!.path,
+                                child: Text(
+                                  p.basename(_info!.path),
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              StudioStatusPill(
+                                label: _info!.isLosslessCodec
+                                    ? 'Codec lossless'
+                                    : 'Codec lossy',
+                                foreground: _info!.isLosslessCodec
+                                    ? StudioColors.emerald
+                                    : StudioColors.amber,
+                                background: _info!.isLosslessCodec
+                                    ? StudioColors.emeraldBg
+                                    : StudioColors.amberBg,
+                                icon: _info!.isLosslessCodec
+                                    ? Icons.verified_outlined
+                                    : Icons.compress,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            _info!.path,
+                            style: Theme.of(context).textTheme.bodySmall,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              StudioMetricTile(
+                                label: 'Codec',
+                                value: _info!.codec.toUpperCase(),
+                                tabular: false,
+                                tooltip:
+                                    'Format penyimpanan audio di dalam file (misalnya FLAC untuk lossless atau MP3 untuk kompresi lossy).',
+                              ),
+                              StudioMetricTile(
+                                label: 'Sample Rate',
+                                value: '${_info!.sampleRateHz} Hz',
+                                tooltip:
+                                    'Jumlah cuplikan suara per detik; makin tinggi nilainya, makin lebar rentang frekuensi yang dapat direkam.',
+                              ),
+                              StudioMetricTile(
+                                label: 'Bit Depth',
+                                value: _info!.bitDepth != null
+                                    ? '${_info!.bitDepth}-bit'
+                                    : '-',
+                                tooltip:
+                                    'Ketelitian detail volume pada setiap cuplikan suara (umumnya 16-bit standar CD atau 24-bit resolusi tinggi).',
+                              ),
+                              StudioMetricTile(
+                                label: 'Channels',
+                                value: '${_info!.channels}',
+                                tooltip:
+                                    'Jumlah jalur suara dalam file, misalnya 1 untuk mono dan 2 untuk stereo (kiri dan kanan).',
+                              ),
+                              StudioMetricTile(
+                                label: 'Bitrate',
+                                value: formatBitrate(_info!.bitrateBps),
+                                tooltip:
+                                    'Jumlah data audio yang diputar setiap detik dalam kbps; makin tinggi biasanya makin banyak detail dipertahankan.',
+                              ),
+                              StudioMetricTile(
+                                label: 'Durasi',
+                                value: formatDuration(_info!.durationMs),
+                                tooltip: 'Total panjang waktu pemutaran audio.',
+                              ),
+                              StudioMetricTile(
+                                label: 'Ukuran File',
+                                value: formatFileSize(_resolvedFileSizeBytes),
+                                tooltip:
+                                    'Total ruang penyimpanan yang dipakai file audio ini di disk.',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: (hasSpectrogram && !_savingSpectrogram)
+                            ? _saveSpectrogram
+                            : null,
+                        icon: const Icon(Icons.save_alt, size: 17),
+                        label: const Text('Simpan Spektrogram'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _copySummary,
+                        icon: const Icon(Icons.copy, size: 17),
+                        label: const Text('Salin Ringkasan'),
+                      ),
+                      if (widget.onOpenInConverter != null)
+                        FilledButton.tonalIcon(
+                          onPressed: () => widget.onOpenInConverter!(_info!),
+                          icon: const Icon(Icons.swap_horiz, size: 18),
+                          label: const Text('Buka di Converter'),
                         ),
-                        Text(
-                          _info!.path,
-                          style: Theme.of(context).textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 20,
-                          runSpacing: 8,
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (_cutoff != null) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _SpecChip('Codec', _info!.codec.toUpperCase()),
-                            _SpecChip(
-                                'Sample Rate', '${_info!.sampleRateHz} Hz'),
-                            _SpecChip(
-                              'Bit Depth',
-                              _info!.bitDepth != null
-                                  ? '${_info!.bitDepth}-bit'
-                                  : '-',
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 10,
+                              runSpacing: 6,
+                              children: [
+                                Text(
+                                  _cutoff!.isConclusive
+                                      ? 'Perkiraan cutoff: ${_cutoff!.estimatedCutoffHz} Hz'
+                                      : 'Inconclusive',
+                                  style: tabularTextStyle(
+                                    Theme.of(context).textTheme.titleMedium,
+                                  ),
+                                ),
+                                StudioStatusPill(
+                                  label: _cutoff!.isConclusive
+                                      ? 'Tepi spektral'
+                                      : 'Belum konklusif',
+                                  foreground: _cutoff!.isConclusive
+                                      ? StudioColors.accent
+                                      : StudioColors.textSecondary,
+                                  background: _cutoff!.isConclusive
+                                      ? StudioColors.accentTint
+                                      : StudioColors.neutralPillBg,
+                                  icon: _cutoff!.isConclusive
+                                      ? Icons.analytics_outlined
+                                      : Icons.help_outline,
+                                ),
+                              ],
                             ),
-                            _SpecChip('Channels', '${_info!.channels}'),
-                            _SpecChip(
-                                'Bitrate', formatBitrate(_info!.bitrateBps)),
-                            _SpecChip(
-                                'Duration', formatDuration(_info!.durationMs)),
-                            _SpecChip(
-                              'File Size',
-                              formatFileSize(_resolvedFileSizeBytes),
-                            ),
-                            _SpecChip(
-                              'Jenis codec',
-                              _info!.isLosslessCodec
-                                  ? 'Codec lossless'
-                                  : 'Codec lossy',
+                            const SizedBox(height: 8),
+                            Text(_cutoff!.reason),
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: StudioColors.surfaceInset,
+                                borderRadius: BorderRadius.circular(8),
+                                border: const Border.fromBorderSide(
+                                  BorderSide(color: StudioColors.borderSubtle),
+                                ),
+                              ),
+                              child: Text(
+                                'Catatan: pemeriksaan spektrum hanya memberi petunjuk awal, bukan bukti pasti 100% apakah file berasal dari sumber lossless atau lossy.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: (hasSpectrogram && !_savingSpectrogram)
-                          ? _saveSpectrogram
-                          : null,
-                      icon: const Icon(Icons.save_alt),
-                      label: const Text('Simpan Spektrogram'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _copySummary,
-                      icon: const Icon(Icons.copy),
-                      label: const Text('Salin Ringkasan'),
-                    ),
-                    if (widget.onOpenInConverter != null)
-                      FilledButton.tonalIcon(
-                        onPressed: () => widget.onOpenInConverter!(_info!),
-                        icon: const Icon(Icons.swap_horiz),
-                        label: const Text('Buka di Converter'),
                       ),
+                    ),
+                    const SizedBox(height: 12),
                   ],
-                ),
-                const SizedBox(height: 12),
-                if (_cutoff != null) ...[
-                  Card(
-                      child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                              _cutoff!.isConclusive
-                                  ? 'Perkiraan cutoff: ${_cutoff!.estimatedCutoffHz} Hz'
-                                  : 'Inconclusive',
-                              style: Theme.of(context).textTheme.titleMedium),
-                          const SizedBox(height: 6),
-                          Text(_cutoff!.reason),
-                          const SizedBox(height: 6),
-                          const Text(
-                              'Petunjuk spektral saja. Mastering atau filter juga dapat membatasi frekuensi; hasil ini tidak memastikan asal lossy atau lossless.'),
-                        ]),
-                  )),
+                  _MetadataCard(tags: _info!.tags),
                   const SizedBox(height: 12),
-                ],
-                _MetadataCard(tags: _info!.tags),
-                const SizedBox(height: 12),
-                if (hasSpectrogram) ...[
-                  MouseRegion(
-                    cursor: SystemMouseCursors.zoomIn,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: _openSpectrogramLightbox,
-                      child: SizedBox(
-                        height: 400,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.file(
-                            File(_spectrogramPath!),
-                            fit: BoxFit.contain,
-                          ),
+                  if (hasSpectrogram)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const StudioSectionHeader(
+                              title: 'Spektrogram',
+                              icon: Icons.waves,
+                              trailing: StudioStatusPill(
+                                label: 'Zoom',
+                                foreground: StudioColors.accent,
+                                background: StudioColors.accentTint,
+                                icon: Icons.zoom_in,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            MouseRegion(
+                              cursor: SystemMouseCursors.zoomIn,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: _openSpectrogramLightbox,
+                                child: Container(
+                                  height: 400,
+                                  decoration: BoxDecoration(
+                                    color: StudioColors.spectrogramCanvas,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: const Border.fromBorderSide(
+                                      BorderSide(color: StudioColors.border),
+                                    ),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(7),
+                                    child: Image.file(
+                                      File(_spectrogramPath!),
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Klik spektrogram untuk memperbesar (zoom).',
+                              style: Theme.of(context).textTheme.bodySmall,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Klik spektrogram untuk memperbesar (zoom).',
-                    style: Theme.of(context).textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
                 ],
               ],
-            ],
-          )),
+            ),
+          ),
         ],
       ),
     );
@@ -447,6 +607,13 @@ class _SpectrogramLightboxDialogState
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  Text(
+                    '${(_scale * 100).round()}%',
+                    style: tabularTextStyle(
+                      Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Perkecil',
                     onPressed:
@@ -471,23 +638,32 @@ class _SpectrogramLightboxDialogState
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: InteractiveViewer(
-                    transformationController: _controller,
-                    minScale: 1.0,
-                    maxScale: 6.0,
-                    onInteractionEnd: (_) {
-                      setState(() {
-                        _scale = _controller.value.getMaxScaleOnAxis();
-                      });
-                    },
-                    child: Center(
-                      child: Image.file(
-                        File(widget.imagePath),
-                        fit: BoxFit.contain,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: StudioColors.spectrogramCanvas,
+                    borderRadius: BorderRadius.circular(8),
+                    border: const Border.fromBorderSide(
+                      BorderSide(color: StudioColors.border),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(7),
+                    child: InteractiveViewer(
+                      transformationController: _controller,
+                      minScale: 1.0,
+                      maxScale: 6.0,
+                      onInteractionEnd: (_) {
+                        setState(() {
+                          _scale = _controller.value.getMaxScaleOnAxis();
+                        });
+                      },
+                      child: Center(
+                        child: Image.file(
+                          File(widget.imagePath),
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
@@ -531,52 +707,48 @@ class _MetadataCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Metadata Tags',
-              style: Theme.of(context).textTheme.titleMedium,
+            const StudioSectionHeader(
+              title: 'Metadata Tags',
+              icon: Icons.sell_outlined,
             ),
             const SizedBox(height: 10),
             if (entries.isEmpty)
-              const Text('Tidak ada metadata tag pada file ini.')
+              Text(
+                'Tidak ada metadata tag pada file ini.',
+                style: Theme.of(context).textTheme.bodySmall,
+              )
             else
               for (var i = 0; i < entries.length; i++) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 96,
-                      child: Text(
-                        entries[i].key,
-                        style: Theme.of(context).textTheme.labelMedium,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          entries[i].key,
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(entries[i].value)),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          entries[i].value,
+                          style: tabularTextStyle(
+                            Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                if (i + 1 < entries.length) const SizedBox(height: 6),
+                if (i + 1 < entries.length)
+                  const Divider(height: 1, color: StudioColors.borderSubtle),
               ],
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SpecChip extends StatelessWidget {
-  const _SpecChip(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-      ],
     );
   }
 }
