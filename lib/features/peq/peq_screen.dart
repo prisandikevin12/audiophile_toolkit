@@ -39,6 +39,7 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
 
   List<PeqProfile> _profiles = PeqProfileStore.starterProfiles();
   late String _activeProfileId;
+  Future<void>? _initialLoadFuture;
   bool _didMutateBeforeLoad = false;
   bool _didRunStaleCleanup = false;
   int _idCounter = 1;
@@ -82,9 +83,10 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
       }
     });
 
-    unawaited(_loadProfilesFromDisk());
+    _initialLoadFuture = _loadProfilesFromDisk();
     if (widget.isActiveTab) {
       _scheduleStaleCleanupOnce();
+      unawaited(_consumePendingHandoff());
     }
   }
 
@@ -98,6 +100,59 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
     }
     if (!oldWidget.isActiveTab && widget.isActiveTab) {
       _scheduleStaleCleanupOnce();
+      unawaited(_consumePendingHandoff());
+    }
+  }
+
+  Future<void> _consumePendingHandoff() async {
+    final req = ref.read(pendingPeqHandoffProvider);
+    if (req == null) return;
+
+    unawaited(
+      Future<void>.microtask(() {
+        if (mounted) {
+          ref.read(pendingPeqHandoffProvider.notifier).state = null;
+        }
+      }),
+    );
+
+    await (_initialLoadFuture ?? Future<void>.value());
+    if (!mounted) return;
+
+    if (req.profileId != null) {
+      final loaded = await _store.loadProfiles();
+      if (!mounted) return;
+      final sourceList = loaded.profiles.isNotEmpty
+          ? loaded.profiles
+          : _profiles;
+      final matchExists = sourceList.any((p) => p.id == req.profileId);
+      if (matchExists) {
+        setState(() {
+          _didMutateBeforeLoad = true;
+          _profiles = sourceList;
+          _activeProfileId = req.profileId!;
+          if (_preparedPreview != null) {
+            _previewDirty = true;
+          }
+        });
+      }
+      return;
+    }
+
+    final newProfile = req.newProfile;
+    if (newProfile != null) {
+      final currentList = List<PeqProfile>.of(_profiles);
+      final idx = currentList.indexWhere((p) => p.id == newProfile.id);
+      if (idx >= 0) {
+        currentList[idx] = newProfile;
+      } else {
+        currentList.add(newProfile);
+      }
+      await _persistProfiles(
+        currentList,
+        selectId: newProfile.id,
+        markPreviewDirty: true,
+      );
     }
   }
 

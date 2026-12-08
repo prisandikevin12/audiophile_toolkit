@@ -21,4 +21,16 @@ final peqPreviewPlayerProvider = Provider<PeqPreviewPlayer>((ref) {
   return player;
 });
 
+class PeqHandoffRequest {
+  const PeqHandoffRequest.openExisting(this.profileId) : newProfile = null;
+  const PeqHandoffRequest.upsertAndOpen(this.newProfile) : profileId = null;
+
+  final String? profileId;
+  final PeqProfile? newProfile;
+}
+
 final activeBakePeqProfileProvider = StateProvider<PeqProfile?>((ref) => null);
+
+final pendingPeqHandoffProvider = StateProvider<PeqHandoffRequest?>(
+  (ref) => null,
+);

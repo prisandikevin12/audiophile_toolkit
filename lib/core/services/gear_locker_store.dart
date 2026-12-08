@@ -392,6 +392,14 @@ class GearLockerStore {
     );
   }
 
+  Future<void> writePackFile(String path, String payload) async {
+    final file = File(path);
+    await file.parent.create(recursive: true);
+    await file.writeAsString(payload, flush: true);
+  }
+
+  Future<String> readPackFile(String path) => File(path).readAsString();
+
   Future<void> _backupCorruptedFile() async {
     try {
       if (!await storageFile.exists()) return;
