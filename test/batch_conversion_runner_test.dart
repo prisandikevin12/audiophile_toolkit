@@ -269,19 +269,21 @@ void main() {
 
     test('forwards optional audioFilterGraph to engine.convertAudio', () async {
       final engine = _FakeBatchEngine();
-      const filter = 'volume=-3.000dB:precision=double,lowshelf=f=105:t=q:w=0.71:g=3:p=2:r=f64';
-      final summary = await BatchConversionRunner(
-        engine: engine,
-        outputFiles: _FakeOutputFiles(),
-      ).run(
-        items: const [
-          ConversionQueueItem(sourcePath: 'C:/in/a.flac'),
-          ConversionQueueItem(sourcePath: 'C:/in/b.flac'),
-        ],
-        outputDirectory: 'C:/out',
-        format: AudioOutputFormat.flac,
-        audioFilterGraph: filter,
-      );
+      const filter =
+          'volume=-3.000dB:precision=double,lowshelf=f=105:t=q:w=0.71:g=3:p=2:r=f64';
+      final summary =
+          await BatchConversionRunner(
+            engine: engine,
+            outputFiles: _FakeOutputFiles(),
+          ).run(
+            items: const [
+              ConversionQueueItem(sourcePath: 'C:/in/a.flac'),
+              ConversionQueueItem(sourcePath: 'C:/in/b.flac'),
+            ],
+            outputDirectory: 'C:/out',
+            format: AudioOutputFormat.flac,
+            audioFilterGraph: filter,
+          );
 
       expect(summary.doneCount, 2);
       expect(engine.filterGraphs, [filter, filter]);

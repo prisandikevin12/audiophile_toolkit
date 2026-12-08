@@ -8,6 +8,7 @@ import 'features/abx/abx_providers.dart';
 import 'features/abx/abx_screen.dart';
 import 'features/converter/converter_screen.dart';
 import 'features/inspector/inspector_screen.dart';
+import 'features/peq/peq_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child: AudiophileToolkitApp()));
@@ -65,6 +66,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     });
   }
 
+  void _openPeqInConverter() {
+    setState(() => _index = 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final engine = ref.watch(audioEngineProvider);
@@ -83,6 +88,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         externalSourceToken: _converterSourceToken,
       ),
       AbxScreen(isActiveTab: _index == 2),
+      PeqScreen(
+        isActiveTab: _index == 3,
+        onBakeInConverter: _openPeqInConverter,
+      ),
     ];
 
     return Scaffold(
@@ -96,7 +105,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             leading: Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 16),
               child: Tooltip(
-                message: 'Audiophile Toolkit v0.2',
+                message: 'Audiophile Toolkit v0.3',
                 child: Container(
                   width: 38,
                   height: 38,
@@ -130,6 +139,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 icon: Icon(Icons.headphones),
                 selectedIcon: Icon(Icons.headphones),
                 label: Text('ABX Test'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.tune),
+                selectedIcon: Icon(Icons.tune),
+                label: Text('PEQ'),
               ),
             ],
           ),

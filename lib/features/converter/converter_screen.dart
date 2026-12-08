@@ -1,18 +1,22 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import '../../core/constants/audio_file_extensions.dart';
 import '../../core/models/audio_file_info.dart';
 import '../../core/models/conversion_queue_item.dart';
+import '../../core/models/peq_models.dart';
 import '../../core/services/audio_engine_service.dart';
 import '../../core/services/batch_conversion_runner.dart';
 import '../../core/services/output_file_service.dart';
+import '../../core/services/peq_ffmpeg_filter.dart';
 import '../../core/theme/studio_theme.dart';
 import '../../core/theme/studio_widgets.dart';
+import '../peq/peq_providers.dart';
 
 enum _ConverterMode { single, batch }
 
-class ConverterScreen extends StatefulWidget {
+class ConverterScreen extends ConsumerStatefulWidget {
   const ConverterScreen({
     super.key,
     required this.engine,
@@ -27,10 +31,10 @@ class ConverterScreen extends StatefulWidget {
   final int externalSourceToken;
 
   @override
-  State<ConverterScreen> createState() => _ConverterScreenState();
+  ConsumerState<ConverterScreen> createState() => _ConverterScreenState();
 }
 
-class _ConverterScreenState extends State<ConverterScreen> {
+class _ConverterScreenState extends ConsumerState<ConverterScreen> {
   _ConverterMode _mode = _ConverterMode.single;
 
   // Single-file converter state.
@@ -227,6 +231,10 @@ class _ConverterScreenState extends State<ConverterScreen> {
         _statusMessage = null;
         _completedOutputPath = null;
       });
+      final bakeProfile = ref.read(activeBakePeqProfileProvider);
+      final audioFilterGraph = bakeProfile == null
+          ? null
+          : FfmpegPeqFilterBuilder.buildFilterGraph(bakeProfile);
       await widget.engine.convertAudio(
         inputPath: src.path,
         outputPath: outPath,
@@ -234,6 +242,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
         overrideTags: tags,
         overwrite: exists,
         bitrateKbps: bitrateKbps,
+        audioFilterGraph: audioFilterGraph,
       );
       if (!mounted) return;
       setState(() {
@@ -387,12 +396,17 @@ class _ConverterScreenState extends State<ConverterScreen> {
       final batchBitrateKbps = _batchFormat.isLossless
           ? null
           : (_batchBitrateKbps ?? _batchFormat.defaultBitrateKbps);
+      final bakeProfile = ref.read(activeBakePeqProfileProvider);
+      final audioFilterGraph = bakeProfile == null
+          ? null
+          : FfmpegPeqFilterBuilder.buildFilterGraph(bakeProfile);
       final summary = await _batchRunner.run(
         items: _batchItems,
         outputDirectory: outputDir,
         format: _batchFormat,
         existingPolicy: _existingPolicy,
         bitrateKbps: batchBitrateKbps,
+        audioFilterGraph: audioFilterGraph,
         cancelToken: token,
         onUpdate: (snapshot) {
           if (mounted) setState(() => _batchItems = snapshot);
@@ -436,6 +450,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bakePeq = ref.watch(activeBakePeqProfileProvider);
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -487,15 +503,90 @@ class _ConverterScreenState extends State<ConverterScreen> {
           const SizedBox(height: 14),
           Expanded(
             child: _mode == _ConverterMode.single
-                ? _buildSingleFileView(context)
-                : _buildBatchQueueView(context),
+                ? _buildSingleFileView(context, bakePeq)
+                : _buildBatchQueueView(context, bakePeq),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSingleFileView(BuildContext context) {
+  Widget _buildBakePeqBanner(BuildContext context, PeqProfile profile) {
+    final hasFilter = FfmpegPeqFilterBuilder.buildFilterGraph(profile) != null;
+    final preampLabel = profile.preampDb > 0
+        ? '+${profile.preampDb.toStringAsFixed(1)} dB'
+        : '${profile.preampDb.toStringAsFixed(1)} dB';
+
+    return Card(
+      key: const Key('converter_bake_peq_banner'),
+      color: StudioColors.accentTint,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: StudioColors.accent.withValues(alpha: 0.55)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.tune,
+                      color: StudioColors.accent,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Bake PEQ Aktif: ${profile.name}',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(color: StudioColors.accent),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          hasFilter
+                              ? '${profile.activeBandCount} band aktif • Preamp $preampLabel • EQ akan di-bake permanen ke audio output.'
+                              : 'Profil datar (0 band aktif, preamp $preampLabel) — hasil konversi tetap bit-transparent.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: StudioColors.textPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            OutlinedButton.icon(
+              key: const Key('converter_clear_bake_peq_btn'),
+              onPressed: (_converting || _batchRunning)
+                  ? null
+                  : () {
+                      ref.read(activeBakePeqProfileProvider.notifier).state =
+                          null;
+                    },
+              icon: const Icon(Icons.close, size: 16),
+              label: const Text('Lepas'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSingleFileView(BuildContext context, PeqProfile? bakePeq) {
     final showUpscaleWarning =
         _sourceInfo != null &&
         !_sourceInfo!.isLosslessCodec &&
@@ -508,6 +599,10 @@ class _ConverterScreenState extends State<ConverterScreen> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
+        if (bakePeq != null) ...[
+          _buildBakePeqBanner(context, bakePeq),
+          const SizedBox(height: 12),
+        ],
         if (_loadingSource) ...[
           Card(
             child: Padding(
@@ -791,7 +886,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
     );
   }
 
-  Widget _buildBatchQueueView(BuildContext context) {
+  Widget _buildBatchQueueView(BuildContext context, PeqProfile? bakePeq) {
     final total = _batchItems.length;
     final doneCount = _batchItems
         .where((item) => item.status == BatchItemStatus.done)
@@ -812,6 +907,10 @@ class _ConverterScreenState extends State<ConverterScreen> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
+        if (bakePeq != null) ...[
+          _buildBakePeqBanner(context, bakePeq),
+          const SizedBox(height: 12),
+        ],
         Wrap(
           spacing: 10,
           runSpacing: 8,
