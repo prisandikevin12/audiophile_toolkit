@@ -1,10 +1,10 @@
 # Audiophile Toolkit
 
-An open-source, offline-first, privacy-focused desktop audio inspector, lossless-aware converter, and Blind ABX testing tool built with Flutter. All inspection, spectrogram rendering, spectral analysis, audio conversion, and Blind ABX preparation run locally via FFmpeg/FFprobe and `flutter_soloud` with no ads, telemetry, or cloud uploads.
+An open-source, offline-first, privacy-focused desktop audio inspector, lossless-aware converter, Blind ABX testing tool, and Parametric EQ manager built with Flutter. All inspection, spectrogram rendering, spectral analysis, audio conversion, Blind ABX preparation, and PEQ rendering/preview run locally via FFmpeg/FFprobe and `flutter_soloud` with no ads, telemetry, or cloud uploads.
 
-**Current release:** `v0.2.0` (Windows Desktop)
+**Current release:** `v0.3.0` (Windows Desktop)
 
-## Features (Desktop v0.2.0)
+## Features (Desktop v0.3.0)
 
 ### Audio Inspector
 - **Technical metadata via `ffprobe`:** codec, sample rate, bit depth, bitrate, channel count, duration, and file size across `FLAC`, `WAV`, `M4A`, `ALAC`, `AAC`, `MP3`, `OGG`, `OPUS`, `AIF`, and `AIFF`.
@@ -20,14 +20,24 @@ An open-source, offline-first, privacy-focused desktop audio inspector, lossless
 - **7-tag UTF-8 metadata editor:** auto-fills `Title`, `Artist`, `Album`, `Album Artist`, `Track`, `Year`, and `Genre` from the source file before single-file conversion.
 - **Lossy-to-lossless warning:** displays a non-blocking warning when converting a lossy source into a lossless container (`FLAC`, `WAV`, or `ALAC`), since transcoding cannot recover discarded audio frequencies.
 - **Safe overwrite protection:** blocks overwriting the source file in place, confirms before replacing an existing file in single-file mode, supports `Skip` and `Auto-Rename` collision policies in batch mode, and lets you reveal the resulting file or folder in File Explorer.
+- **Optional Bake PEQ integration:** remains 100% bit-transparent by default, and accepts a clearly badged, removable **`Bake PEQ Aktif`** profile banner handed off from the `PEQ` tab for both Single File and Batch Queue exports.
 
-### Blind ABX Test *(New in v0.2.0)*
+### Blind ABX Test
 - **Two setup modes:** **Bandingkan 2 File** (compare two existing audio files) and **Uji Cepat dari 1 File** (pick a lossless source as A and auto-generate a local temporary `MP3` `128`/`192`/`320` kbps or `Opus` `96`/`128`/`192` kbps comparison track B via FFmpeg, cleaned up automatically).
 - **Lockstep gapless switching (`flutter_soloud`):** decodes both tracks to uniform 24-bit stereo PCM WAVs (`max(srA, srB)` capped at `96000 Hz`), plays both voices in lockstep inside a single `VoiceGroup`, and crossfades (`6 ms`) smoothly among **A**, **B**, and **X** at the exact same playback position. Built with `no_xiph_libs: true` and `enable_vst3: false` to stay MIT/Zlib and lean.
 - **EBU R128 attenuation-only loudness matching:** optional pass-1 integrated loudness measurement and constant linear attenuation (respecting a `-1.0 dBTP` headroom ceiling, with zero dynamic compression or limiting) so volume differences do not bias listening.
 - **Loop segment & desktop shortcuts:** optional sample-accurate trimmed loop segment (`start`–`end` seconds), desktop keyboard shortcuts (`Space` Play/Pause, `A`/`1`, `B`/`2`, `X`/`3`), and automatic pause when switching to another tab.
 - **Scientific integrity & exact statistics:** `Random.secure()` per-trial assignment, strict anti-spoiler UI (no filenames, codecs, bitrates, or loudness deltas shown during active trials), play-`X`-first guard before submitting a guess, discarding partial scores/p-values on abort, exact one-tailed binomial *p*-value ($H_0: p = 0.5$) via `BigInt`, conservative plain-Indonesian interpretation, per-trial breakdown, and clipboard report copy.
 - For architecture and design rationale, see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md).
+
+### Parametric EQ Manager (`PEQ` Tab) *(New in v0.3.0)*
+- **Local profile library:** create, duplicate, edit details (including optional gear name, target curve, and notes for future Gear Library integration), delete, and persist PEQ profiles offline as atomic versioned JSON (`%APPDATA%\AudiophileToolkit\peq_profiles.json`).
+- **Equalizer APO / AutoEQ / Squiglink `.txt` import & export:** import from a `.txt` file or paste dialog (`PK`/`PEQ`, `LSC`/`LS`, `HSC`/`HS`, defaulting missing shelf `Q` to `0.7071` and reporting unsupported directives such as `GraphicEQ` or `LPQ`/`HPQ` as non-fatal warnings), plus Save As `.txt` and Copy to Clipboard.
+- **Pure-Flutter Frequency Response Curve (`20 Hz–20 kHz`):** interactive log-frequency magnitude plot computed with RBJ biquad math (`PeqDsp`), adaptive dB scale, `0 dB` reference line, active band markers, visual clipping highlight above `0 dB`, and pointer hover/tap exact Hz & dB readout.
+- **Preamp & Headroom protection:** manual preamp slider (`-18.0` to `+6.0 dB`), one-click **Auto Preamp** calculation, and a digital clipping warning whenever combined gain exceeds `0 dBFS`.
+- **Lockstep Live Preview (`Bypass` ↔ `EQ ON`):** offline FFmpeg RBJ (`f64`) rendering paired with click-free `flutter_soloud` dual-voice lockstep switching, suggested `25 s` loop window on tracks longer than `30 s` (editable or toggleable to full track), optional attenuation-only EBU R128 loudness matching, desktop keyboard shortcuts (`Space` Play/Pause, `B` Bypass, `E` EQ ON), and automatic pause when switching tabs.
+- **Converter Bake PEQ handoff:** attach any PEQ profile to `Converter` as a clearly badged, removable **`Bake PEQ Aktif`** banner without affecting Converter's bit-transparent default when detached.
+- For architecture and design rationale, see [`docs/v0.3-peq-design.md`](docs/v0.3-peq-design.md).
 
 ## Requirements (Windows)
 
@@ -85,8 +95,9 @@ flutter test
 Planned phases from [`SPEC.md`](SPEC.md):
 - **v0.1 — Audio Inspector & Lossless-Aware Converter:** released for Windows Desktop.
 - **v0.2 — Blind ABX Test:** released for Windows Desktop (see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md)).
+- **v0.3 — Parametric EQ Manager:** released for Windows Desktop (see [`docs/v0.3-peq-design.md`](docs/v0.3-peq-design.md)).
+- **v0.4 — Gear Library & Extended Presets:** curated headphone/IEM gear profiles, target curve metadata, and additional preset export formats (Wavelet, Poweramp, EasyEffects).
 - **Android native audio bridge:** implement `AudioEngineService` for Android using the shared Flutter UI and domain layer.
-- **v0.3 — Parametric EQ Manager:** AutoEQ/Squiglink curve import and preset export for EqualizerAPO, Wavelet, Poweramp, and EasyEffects.
 
 ## License
 
