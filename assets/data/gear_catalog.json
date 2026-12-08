@@ -1,0 +1,2918 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.0",
+  "items": [
+    {
+      "id": "iem_kiwi_ears_cadenza",
+      "category": "transducer",
+      "brand": "Kiwi Ears",
+      "model": "Cadenza",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Kiwi Ears Official Spec",
+      "notes": "IEM 10mm Beryllium DD budget populer dengan tuning hangat seimbang.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Beryllium)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 110.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Warm", "Harman-ish", "Budget"]
+      }
+    },
+    {
+      "id": "iem_kiwi_ears_quartet",
+      "category": "transducer",
+      "brand": "Kiwi Ears",
+      "model": "Quartet",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Kiwi Ears Official Spec",
+      "notes": "IEM hybrid 2DD+2BA dengan tuning switch; sensitif terhadap impedansi output DAC.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 2BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 110.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Warm", "Bass Switch", "Hybrid"]
+      }
+    },
+    {
+      "id": "iem_kiwi_ears_orchestra_lite",
+      "category": "transducer",
+      "brand": "Kiwi Ears",
+      "model": "Orchestra Lite",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Kiwi Ears Official Spec",
+      "notes": "IEM 8BA all-BA tanpa vent tekanan; membutuhkan DAC/Amp berimpedansi output <= 2 Ohm.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "8BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": 112.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["All-BA", "Vokal Netral", "Unvented"]
+      }
+    },
+    {
+      "id": "iem_kiwi_ears_ke4",
+      "category": "transducer",
+      "brand": "Kiwi Ears",
+      "model": "KE4",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Kiwi Ears Official Spec (sensitivity unit omitted -> null)",
+      "notes": "IEM hybrid 2DD+2BA tuning New Meta netral-hangat; unit sensitivitas resmi tidak dirinci mW/Vrms sehingga dibiarkan null.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 2BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 28.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["New Meta", "Hybrid", "Sub-bass"]
+      }
+    },
+    {
+      "id": "iem_agasound_agaone",
+      "category": "transducer",
+      "brand": "Agasound",
+      "model": "AgaOne",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Agasound Product Listing (sensitivity unit unspecified -> null)",
+      "notes": "IEM single dynamic driver butik; unit sensitivitas pabrikan tidak menyebut dB/mW atau dB/Vrms secara eksplisit sehingga dibiarkan null.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Dual-Magnetic)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 19.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["Single DD", "Lively", "Boutique"]
+      }
+    },
+    {
+      "id": "iem_agasound_performer_2",
+      "category": "transducer",
+      "brand": "Agasound",
+      "model": "Performer 2.0",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Agasound Product Listing (sensitivity unit unspecified -> null)",
+      "notes": "IEM single dynamic driver 19 Ohm; sensitivitas dibiarkan null karena unit pengukuran tidak dirinci resmi.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Dual-Magnetic)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 19.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vocalForward",
+        "tuningTags": ["Single DD", "Vokal", "Boutique"]
+      }
+    },
+    {
+      "id": "iem_agasound_sublimation",
+      "category": "transducer",
+      "brand": "Agasound",
+      "model": "Sublimation",
+      "archetype": "singleDdIem",
+      "priceTier": "midfi",
+      "specSource": "Agasound Product Listing (sensitivity unit unspecified -> null)",
+      "notes": "IEM 1DD diafragma keramik; sensitivitas dibiarkan null sampai ada datasheet satuan resmi.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Ceramic)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 19.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Single DD", "Ceramic", "Boutique"]
+      }
+    },
+    {
+      "id": "iem_7hz_salnotes_zero",
+      "category": "transducer",
+      "brand": "7Hz",
+      "model": "Salnotes Zero",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "7Hz Official Spec",
+      "notes": "IEM budget netral-cerah dengan 10mm dynamic driver.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 108.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Netral", "Jernih", "Budget"]
+      }
+    },
+    {
+      "id": "iem_7hz_salnotes_zero_2",
+      "category": "transducer",
+      "brand": "7Hz",
+      "model": "x Crinacle Zero:2",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "7Hz Official Spec",
+      "notes": "Revisi Zero dengan tambahan sub-bass hangat dan treble lebih halus.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 108.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Sub-Bass", "Harman", "Budget"]
+      }
+    },
+    {
+      "id": "iem_7hz_timeless",
+      "category": "transducer",
+      "brand": "7Hz",
+      "model": "Timeless",
+      "archetype": "planarIem",
+      "priceTier": "midfi",
+      "specSource": "7Hz Official Spec",
+      "notes": "IEM planar 14.2mm dengan konektor MMCX.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1 Planar (14.2mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 14.8,
+        "sensitivityDbPerMw": 104.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["Planar", "Cepat", "MMCX"]
+      }
+    },
+    {
+      "id": "iem_moondrop_chu_2",
+      "category": "transducer",
+      "brand": "Moondrop",
+      "model": "Chu II",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Moondrop Official Spec",
+      "notes": "IEM entry-level ringan dengan kabel 2-pin lepas-pasang.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Al-Mg)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 119.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Harman", "VDSF", "Budget"]
+      }
+    },
+    {
+      "id": "iem_moondrop_aria_2",
+      "category": "transducer",
+      "brand": "Moondrop",
+      "model": "Aria 2",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Moondrop Official Spec",
+      "notes": "Single DD keramik dengan kabel plug modular bawaan (3.5mm & 4.4mm).",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Ceramic-Coated)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 33.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 122.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["VDSF", "Kabel Modular", "All-rounder"]
+      }
+    },
+    {
+      "id": "iem_moondrop_blessing_3",
+      "category": "transducer",
+      "brand": "Moondrop",
+      "model": "Blessing 3",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Moondrop Official Spec",
+      "notes": "Hybrid 2DD+4BA (14.8 Ohm). Wajib DAC berimpedansi output <= 1.8 Ohm agar vokal/bass tidak bergeser.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 4BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 14.8,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 120.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vocalForward",
+        "tuningTags": ["Hybrid", "Vokal Jernih", "Detail"]
+      }
+    },
+    {
+      "id": "iem_moondrop_dusk",
+      "category": "transducer",
+      "brand": "Moondrop",
+      "model": "x Crinacle Dusk",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Moondrop Official Spec",
+      "notes": "Hybrid 2DD+2BA+2Planar dengan opsi kabel DSP USB-C (PEQ preset) dan kabel analog 3.5mm.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 2BA + 2Planar",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 14.5,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 119.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["New Meta", "Hybrid", "DSP USB-C"]
+      }
+    },
+    {
+      "id": "iem_moondrop_variations",
+      "category": "transducer",
+      "brand": "Moondrop",
+      "model": "Variations",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "flagship",
+      "specSource": "Moondrop Official Spec",
+      "notes": "Tribrid 1DD+2BA+2EST mengacu kurva Harman IE; sub-bass dalam dan mid bersih.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 2BA + 2EST",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 15.2,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 118.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Tribrid", "Harman IE", "Sub-Bass"]
+      }
+    },
+    {
+      "id": "iem_truthear_gate",
+      "category": "transducer",
+      "brand": "Truthear",
+      "model": "Gate",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Truthear Official Spec",
+      "notes": "IEM entry-level netral dengan kabel lentur 0.78mm.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Carbon LCP)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 28.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 122.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Budget", "Netral", "Ringan"]
+      }
+    },
+    {
+      "id": "iem_truthear_zero_red",
+      "category": "transducer",
+      "brand": "Truthear",
+      "model": "x Crinacle Zero:RED",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "budget",
+      "specSource": "Truthear Official Spec",
+      "notes": "Dual-DD dengan crossover impedansi rendah; respons bass naik bila diberi adapter impedansi 10 Ohm atau amp Z_out tinggi.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 17.5,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 117.5,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Netral", "Dual DD", "Nozzle Lebar"]
+      }
+    },
+    {
+      "id": "iem_truthear_hexa",
+      "category": "transducer",
+      "brand": "Truthear",
+      "model": "Hexa",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "budget",
+      "specSource": "Truthear Official Spec",
+      "notes": "Hybrid 1DD+3BA referensi netral; impedansi turun di frekuensi tinggi sehingga butuh Z_out < 2 Ohm.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 3BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 20.5,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 120.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Netral", "Studio", "Hybrid"]
+      }
+    },
+    {
+      "id": "iem_truthear_nova",
+      "category": "transducer",
+      "brand": "Truthear",
+      "model": "Nova",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "Truthear Official Spec",
+      "notes": "1DD+4BA Harman IE; sensitif terhadap Z_out dan nyaman dengan eartip foam atau sempit.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 4BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 14.8,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 123.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Harman IE 2019", "Hybrid"]
+      }
+    },
+    {
+      "id": "iem_tangzu_waner",
+      "category": "transducer",
+      "brand": "Tangzu",
+      "model": "Wan'er S.G",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Tangzu Official Spec (sensitivity unit unspecified -> null)",
+      "notes": "IEM 1DD budget fokus vokal; unit angka sensitivitas (107 dB) tidak dirinci resmi antara dB/mW atau dB/Vrms sehingga dibiarkan null.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm PET)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 20.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vocalForward",
+        "tuningTags": ["Vokal", "Budget", "Single DD"]
+      }
+    },
+    {
+      "id": "iem_tangzu_heyday",
+      "category": "transducer",
+      "brand": "Tangzu",
+      "model": "x HBB Wu Heyday",
+      "archetype": "planarIem",
+      "priceTier": "midfi",
+      "specSource": "Tangzu Official Spec",
+      "notes": "Planar 14.5mm berkarakter netral dengan kabel modular.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1 Planar (14.5mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": 100.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "Netral", "Kabel Modular"]
+      }
+    },
+    {
+      "id": "iem_simgot_ew200",
+      "category": "transducer",
+      "brand": "SIMGOT",
+      "model": "EW200",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "SIMGOT Official Spec",
+      "notes": "Single DD sensitif (126 dB/Vrms); mudah berbunyi keras dan rentan hiss pada sumber ber-noise floor tinggi.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm SCP)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 126.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Bright", "Detail", "Sensitif"]
+      }
+    },
+    {
+      "id": "iem_simgot_ea500lm",
+      "category": "transducer",
+      "brand": "SIMGOT",
+      "model": "EA500 LM",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "SIMGOT Official Spec",
+      "notes": "1DD Lithium-Magnesium dengan 3 pasang nozzle filter untuk mengatur upper-midrange.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm Li-Mg)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 21.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 123.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Detail", "Nozzle Filter", "V-Harman"]
+      }
+    },
+    {
+      "id": "iem_simgot_supermix4",
+      "category": "transducer",
+      "brand": "SIMGOT",
+      "model": "SuperMix 4",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "SIMGOT Official Spec",
+      "notes": "Quadbrid impedansi sangat rendah (7.2 Ohm)! Wajib DAC/Amp berimpedansi output <= 0.9 Ohm (aturan 1/8).",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 1BA + 1Planar + 1PZT",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 7.2,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 120.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Impedansi Sangat Rendah", "Quadbrid", "Harman"]
+      }
+    },
+    {
+      "id": "iem_kz_castor_harman",
+      "category": "transducer",
+      "brand": "KZ",
+      "model": "Castor (Harman Target)",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "KZ Official Spec (sensitivity unit unspecified -> null)",
+      "notes": "Dual-DD dengan konektor QDC (C-Pin) dan 4 sakelar tuning; satuan sensitivitas resmi tidak spesifik mW/Vrms.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 33.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "qdc",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["QDC", "Tuning Switch", "Budget"]
+      }
+    },
+    {
+      "id": "iem_kz_castor_bass",
+      "category": "transducer",
+      "brand": "KZ",
+      "model": "Castor (Improved Bass)",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "KZ Official Spec (sensitivity unit unspecified -> null)",
+      "notes": "Dual-DD versi bass tebal dengan konektor QDC (C-Pin).",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "qdc",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Bassy", "QDC", "Tuning Switch"]
+      }
+    },
+    {
+      "id": "iem_kz_zsn_pro_2",
+      "category": "transducer",
+      "brand": "KZ",
+      "model": "ZSN Pro 2",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "budget",
+      "specSource": "KZ Official Spec (sensitivity unit unspecified -> null)",
+      "notes": "Hybrid 1DD+1BA dengan konektor QDC; membutuhkan sumber berimpedansi output rendah.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 1BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 26.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "qdc",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["QDC", "V-Shape", "Hybrid"]
+      }
+    },
+    {
+      "id": "iem_cca_cra",
+      "category": "transducer",
+      "brand": "CCA",
+      "model": "CRA",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "CCA Product Spec (sensitivity unit unspecified -> null)",
+      "notes": "IEM 1DD budget konektor QDC berkarakter V-Shape energik.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 34.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "qdc",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["QDC", "V-Shape", "Budget"]
+      }
+    },
+    {
+      "id": "iem_tanchjim_one",
+      "category": "transducer",
+      "brand": "Tanchjim",
+      "model": "One",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Tanchjim Official Spec",
+      "notes": "IEM bullet-style 1DD dengan sensitivitas tinggi 126 dB/Vrms.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 126.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Bullet Style", "Netral", "Sensitif"]
+      }
+    },
+    {
+      "id": "iem_tanchjim_bunny",
+      "category": "transducer",
+      "brand": "Tanchjim",
+      "model": "Bunny",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Tanchjim Official Spec",
+      "notes": "IEM 1DD entry ringan 30 Ohm, cocok untuk dongle 3.5mm standar.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 30.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 123.0,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Netral", "Ringan", "Budget"]
+      }
+    },
+    {
+      "id": "iem_celest_wyvern_abyss",
+      "category": "transducer",
+      "brand": "Kinera Celest",
+      "model": "Wyvern Abyss (Black)",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Kinera Official Spec (sensitivity unit unspecified -> null)",
+      "notes": "Single DD 10mm LCP dengan tuning hangat ramah telinga.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm LCP)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Harman", "Hangat", "Budget"]
+      }
+    },
+    {
+      "id": "iem_tinhifi_t2",
+      "category": "transducer",
+      "brand": "TinHiFi",
+      "model": "T2 (Classic)",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "TinHiFi Official Spec",
+      "notes": "Klasik 2DD netral-cerah dengan konektor MMCX.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD (10mm + 6mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": 102.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["MMCX", "Netral-Cerah", "Klasik"]
+      }
+    },
+    {
+      "id": "iem_tinhifi_t3_plus",
+      "category": "transducer",
+      "brand": "TinHiFi",
+      "model": "T3 Plus",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "TinHiFi Official Spec (sensitivity unit 0.179V -> mW/Vrms left null)",
+      "notes": "1DD LCP dengan shell ergonomis bergaya custom; spek sensitivitas menggunakan referensi 0.179V.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (10mm LCP)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Harman-Warm", "Nyaman"]
+      }
+    },
+    {
+      "id": "iem_aful_performer_5",
+      "category": "transducer",
+      "brand": "AFUL",
+      "model": "Performer 5",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "AFUL Official Spec",
+      "notes": "Hybrid 1DD+4BA dengan RLC crossover pembentuk impedansi; cukup ramah terhadap Z_out <= 4 Ohm.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD + 4BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 35.0,
+        "sensitivityDbPerMw": 110.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "uShape",
+        "tuningTags": ["Hybrid", "Sub-Bass", "Ergonomis"]
+      }
+    },
+    {
+      "id": "iem_letshuoer_s12_pro",
+      "category": "transducer",
+      "brand": "LETSHUOER",
+      "model": "S12 Pro",
+      "archetype": "planarIem",
+      "priceTier": "midfi",
+      "specSource": "LETSHUOER Official Spec",
+      "notes": "Planar 14.8mm berkarakter V-shape detail dengan kabel modular (3.5/2.5/4.4mm).",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1 Planar (14.8mm)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": 102.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["Planar", "V-Shape", "Detail"]
+      }
+    },
+    {
+      "id": "iem_dunu_titan_s",
+      "category": "transducer",
+      "brand": "DUNU",
+      "model": "Titan S",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "DUNU Official Spec",
+      "notes": "1DD 11mm LCP netral-vokal dengan aksesoris eartip lengkap.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (11mm LCP)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 110.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vocalForward",
+        "tuningTags": ["Vokal", "Netral", "Single DD"]
+      }
+    },
+    {
+      "id": "iem_dunu_davinci",
+      "category": "transducer",
+      "brand": "DUNU",
+      "model": "x Gizaudio DaVinci",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "midfi",
+      "specSource": "DUNU Official Spec",
+      "notes": "2DD+4BA bertuning New Meta dengan sub-bass berotot dan nozzle cukup tebal.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 4BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 35.0,
+        "sensitivityDbPerMw": 109.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Warm", "Sub-Bass", "Hybrid"]
+      }
+    },
+    {
+      "id": "iem_sennheiser_ie200",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "IE 200",
+      "archetype": "singleDdIem",
+      "priceTier": "midfi",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "7mm TrueResponse DD sangat ringan dengan mekanisme dua posisi eartip (bass venting) dan MMCX recessed.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (7mm TrueResponse)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 119.0,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Kecil & Nyaman", "U-Shape Halus", "MMCX Recessed"]
+      }
+    },
+    {
+      "id": "iem_sennheiser_ie600",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "IE 600",
+      "archetype": "singleDdIem",
+      "priceTier": "flagship",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "Chassis ZR01 amorphous zirconium, MMCX recessed (kabel pihak ketiga perlu konektor recessed khusus).",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (7mm TrueResponse)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 118.0,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "uShape",
+        "tuningTags": ["V/U-Shape", "Detail", "MMCX Recessed"]
+      }
+    },
+    {
+      "id": "iem_etymotic_er2xr",
+      "category": "transducer",
+      "brand": "Etymotic",
+      "model": "ER2XR",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Etymotic Official Spec",
+      "notes": "IEM deep-insertion berisolasi pasif hingga ~35 dB; konektor MMCX bertakik khusus.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 15.0,
+        "sensitivityDbPerMw": 96.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Deep Insertion", "Isolasi Tinggi", "Referensi"]
+      }
+    },
+    {
+      "id": "iem_sony_ier_m9",
+      "category": "transducer",
+      "brand": "Sony",
+      "model": "IER-M9",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "flagship",
+      "specSource": "Sony Official Spec",
+      "notes": "Monitor panggung 5BA hangat-netral bebas letih dengan isolasi sangat baik.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "5BA",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 20.0,
+        "sensitivityDbPerMw": 103.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["All-BA", "Stage Monitor", "Halus"]
+      }
+    },
+    {
+      "id": "iem_thieaudio_monarch_mk3",
+      "category": "transducer",
+      "brand": "ThieAudio",
+      "model": "Monarch MkIII",
+      "archetype": "multiBaHybridIem",
+      "priceTier": "flagship",
+      "specSource": "ThieAudio Official Spec",
+      "notes": "Tribrid 2DD+6BA+2EST flagship dengan sub-bass presisi dan treble lapang.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "2DD + 6BA + 2EST",
+        "driverTopologyRisk": true,
+        "impedanceOhm": 20.0,
+        "sensitivityDbPerMw": 99.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "twoPin078",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "uShape",
+        "tuningTags": ["Tribrid", "Flagship", "Sub-Bass"]
+      }
+    },
+    {
+      "id": "iem_shure_se215",
+      "category": "transducer",
+      "brand": "Shure",
+      "model": "SE215",
+      "archetype": "singleDdIem",
+      "priceTier": "budget",
+      "specSource": "Shure Official Datasheet",
+      "notes": "Monitor panggung klasik 1DD hangat dengan fokus mid/bass dan isolasi pasif tinggi.",
+      "transducerSpecs": {
+        "formFactor": "iem",
+        "driverConfig": "1DD (MicroDriver)",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 17.0,
+        "sensitivityDbPerMw": 107.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "mmcx",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "dark",
+        "tuningTags": ["Stage Monitor", "Hangat", "MMCX"]
+      }
+    },
+    {
+      "id": "hp_sennheiser_hd600",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "HD 600",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "Headphone referensi open-back 300 Ohm; butuh amp bertegangan cukup untuk puncak dinamis + sub-bass EQ.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Open-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 300.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 97.0,
+        "connector": "sennheiser2Pin",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Referensi", "Vokal Alami", "300 Ohm"]
+      }
+    },
+    {
+      "id": "hp_sennheiser_hd650",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "HD 650",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "Saudara HD 600 dengan mid-bass sedikit lebih hangat dan treble lebih santai.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Open-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 300.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 103.0,
+        "connector": "sennheiser2Pin",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Hangat", "Vokal", "300 Ohm"]
+      }
+    },
+    {
+      "id": "hp_sennheiser_hd6xx",
+      "category": "transducer",
+      "brand": "Massdrop x Sennheiser",
+      "model": "HD 6XX",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Drop / Sennheiser Official Spec",
+      "notes": "Secara akustik identik dengan Sennheiser HD 650 dengan kabel pendek bawaan 3.5mm.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Open-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 300.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 103.0,
+        "connector": "sennheiser2Pin",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Hangat", "Vokal", "300 Ohm"]
+      }
+    },
+    {
+      "id": "hp_sennheiser_hd560s",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "HD 560S",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "Open-back analitis dengan ekstensi sub-bass rapi dan sangat mudah didorong dongle USB.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Open-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 120.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 110.0,
+        "connector": "other",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Netral", "Mixing", "Imaging"]
+      }
+    },
+    {
+      "id": "hp_sennheiser_hd800s",
+      "category": "transducer",
+      "brand": "Sennheiser",
+      "model": "HD 800 S",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "flagship",
+      "specSource": "Sennheiser Official Datasheet",
+      "notes": "Flagship dynamic ring-radiator terkenal akan panggung lebar; sering diuntungkan oleh PEQ sub-bass & 6 kHz.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "56mm Ring Radiator",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 300.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 102.0,
+        "connector": "other",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Soundstage Luas", "Detail", "300 Ohm"]
+      }
+    },
+    {
+      "id": "hp_beyer_dt770_80",
+      "category": "transducer",
+      "brand": "Beyerdynamic",
+      "model": "DT 770 Pro (80 Ohm)",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Beyerdynamic Official Datasheet (sensitivity SPL @ 1mW)",
+      "notes": "Closed-back studio kokoh berkabel permanen 3m dengan sub-bass dan treble menonjol.",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "Dynamic Closed-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 80.0,
+        "sensitivityDbPerMw": 96.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["Studio", "Closed-Back", "V-Shape"]
+      }
+    },
+    {
+      "id": "hp_beyer_dt880_250",
+      "category": "transducer",
+      "brand": "Beyerdynamic",
+      "model": "DT 880 Pro (250 Ohm)",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Beyerdynamic Official Datasheet (sensitivity SPL @ 1mW)",
+      "notes": "Semi-open analitis berimpedansi 250 Ohm; membutuhkan amp bertegangan memadai.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Semi-Open",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 250.0,
+        "sensitivityDbPerMw": 96.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Semi-Open", "Mixing", "250 Ohm"]
+      }
+    },
+    {
+      "id": "hp_beyer_dt990_250",
+      "category": "transducer",
+      "brand": "Beyerdynamic",
+      "model": "DT 990 Pro (250 Ohm)",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Beyerdynamic Official Datasheet (sensitivity SPL @ 1mW)",
+      "notes": "Open-back studio dengan puncak treble 8–10 kHz tinggi; cocok dikendalikan via tab PEQ.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Dynamic Open-Back",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 250.0,
+        "sensitivityDbPerMw": 96.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Open-Back", "Bright", "250 Ohm"]
+      }
+    },
+    {
+      "id": "hp_beyer_dt1990",
+      "category": "transducer",
+      "brand": "Beyerdynamic",
+      "model": "DT 1990 Pro",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Beyerdynamic Official Datasheet",
+      "notes": "Tesla 250 Ohm dengan kabel Mini-XLR lepas-pasang dan 2 set pad (Balanced vs Analytical).",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Tesla Dynamic 45mm",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 250.0,
+        "sensitivityDbPerMw": 102.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "miniXlr",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Tesla", "Detail", "Mini-XLR"]
+      }
+    },
+    {
+      "id": "hp_ath_m50x",
+      "category": "transducer",
+      "brand": "Audio-Technica",
+      "model": "ATH-M50x",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Audio-Technica Official Spec (38 Ohm, 99 dB/mW)",
+      "notes": "Closed-back tracking studio populer dengan kabel twist-lock dan karakter V-shape bertenaga.",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "45mm Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 38.0,
+        "sensitivityDbPerMw": 99.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "other",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "vShape",
+        "tuningTags": ["Tracking", "Closed-Back", "Foldable"]
+      }
+    },
+    {
+      "id": "hp_ath_r70x",
+      "category": "transducer",
+      "brand": "Audio-Technica",
+      "model": "ATH-R70x",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Audio-Technica Official Spec (470 Ohm, 99 dB/mW)",
+      "notes": "Headphone open-back sangat ringan dengan impedansi sangat tinggi 470 Ohm; wajib amp berayunan voltase lebar.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "45mm Dynamic Open",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 470.0,
+        "sensitivityDbPerMw": 99.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "other",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["470 Ohm", "Sangat Ringan", "Mixing"]
+      }
+    },
+    {
+      "id": "hp_hifiman_he400se",
+      "category": "transducer",
+      "brand": "HIFIMAN",
+      "model": "HE400se",
+      "archetype": "planarHeadphone",
+      "priceTier": "budget",
+      "specSource": "HIFIMAN Official Spec",
+      "notes": "Planar entry-level sensitivitas rendah (91 dB/mW @ 25 Ohm); butuh amp dengan arus memadai agar dinamis.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Planar Magnetic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 25.0,
+        "sensitivityDbPerMw": 91.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "Open-Back", "Butuh Daya"]
+      }
+    },
+    {
+      "id": "hp_hifiman_sundara",
+      "category": "transducer",
+      "brand": "HIFIMAN",
+      "model": "Sundara (Revised Pads)",
+      "archetype": "planarHeadphone",
+      "priceTier": "midfi",
+      "specSource": "HIFIMAN Official Spec",
+      "notes": "Planar open-back netral-detail cepat; butuh amp berarus baik terutama jika menambah sub-bass shelf di PEQ.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Planar Magnetic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 92.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "Cepat", "Netral-Detail"]
+      }
+    },
+    {
+      "id": "hp_hifiman_edition_xs",
+      "category": "transducer",
+      "brand": "HIFIMAN",
+      "model": "Edition XS",
+      "archetype": "planarHeadphone",
+      "priceTier": "midfi",
+      "specSource": "HIFIMAN Official Spec",
+      "notes": "Planar Stealth Magnet 18 Ohm berdaya dorong rendah (92 dB/mW); butuh amp stabil pada beban arus rendah.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Planar Stealth Magnet",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": 92.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "18 Ohm", "Panggung Lebar"]
+      }
+    },
+    {
+      "id": "hp_hifiman_ananda_stealth",
+      "category": "transducer",
+      "brand": "HIFIMAN",
+      "model": "Ananda Stealth",
+      "archetype": "planarHeadphone",
+      "priceTier": "midfi",
+      "specSource": "HIFIMAN Official Spec",
+      "notes": "Planar efisiensi menengah (93 dB/mW @ 16 Ohm) dengan cup oval besar nyaman.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Planar Stealth Magnet",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 16.0,
+        "sensitivityDbPerMw": 93.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "Cup Oval", "Open-Back"]
+      }
+    },
+    {
+      "id": "hp_fiio_ft1",
+      "category": "transducer",
+      "brand": "FiiO",
+      "model": "FT1",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "Closed-back kayu 60mm dengan bass mantap dan kabel dual 3.5mm (termasuk kabel 4.4mm BAL bawaan).",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "60mm Wood-Fiber Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 98.0,
+        "sensitivityDbPerVrms": 113.0,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Closed-Back", "Kayu", "Mudah Didorong"]
+      }
+    },
+    {
+      "id": "hp_fiio_ft3_350",
+      "category": "transducer",
+      "brand": "FiiO",
+      "model": "FT3 (350 Ohm)",
+      "archetype": "highZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "FiiO Official Spec",
+      "notes": "Open-back 350 Ohm berayunan diafragma 60mm; ideal dengan amp desktop / output balanced 4.4mm.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "60mm Beryllium-Plated Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 350.0,
+        "sensitivityDbPerMw": 102.0,
+        "sensitivityDbPerVrms": 105.0,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["350 Ohm", "Open-Back", "Dual 3.5mm"]
+      }
+    },
+    {
+      "id": "hp_koss_ksc75",
+      "category": "transducer",
+      "brand": "Koss",
+      "model": "KSC75",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Koss Official Spec",
+      "notes": "On-ear ear-clip sangat ringan dengan mid/treble alami.",
+      "transducerSpecs": {
+        "formFactor": "onEar",
+        "driverConfig": "Dynamic Titanium-Coated",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 60.0,
+        "sensitivityDbPerMw": 101.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["On-Ear", "Budget Legend", "Ringan"]
+      }
+    },
+    {
+      "id": "hp_koss_porta_pro",
+      "category": "transducer",
+      "brand": "Koss",
+      "model": "Porta Pro",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Koss Official Spec",
+      "notes": "On-ear lipat retro dengan mid-bass hangat dan nyaman.",
+      "transducerSpecs": {
+        "formFactor": "onEar",
+        "driverConfig": "Dynamic Open",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 60.0,
+        "sensitivityDbPerMw": 101.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["On-Ear", "Retro", "Hangat"]
+      }
+    },
+    {
+      "id": "hp_akg_k371",
+      "category": "transducer",
+      "brand": "AKG",
+      "model": "K371",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "AKG Official Spec",
+      "notes": "Closed-back referensi mendekati Harman Over-Ear dengan sensitivitas tinggi (114 dB/Vrms).",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "50mm Titanium-Coated",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 114.0,
+        "connector": "miniXlr",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Harman Over-Ear", "Closed-Back", "Mini-XLR"]
+      }
+    },
+    {
+      "id": "hp_akg_k701",
+      "category": "transducer",
+      "brand": "AKG",
+      "model": "K701",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "AKG Official Spec",
+      "notes": "Open-back klasik 62 Ohm namun sensitivitas rendah (~105 dB/Vrms / ~93 dB/mW); perlu arus amp desktop.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "Varimotion Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 62.0,
+        "sensitivityDbPerMw": null,
+        "sensitivityDbPerVrms": 105.0,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Open-Back", "Panggung Lebar", "Studio"]
+      }
+    },
+    {
+      "id": "hp_sony_mdr7506",
+      "category": "transducer",
+      "brand": "Sony",
+      "model": "MDR-7506",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Sony Official Spec",
+      "notes": "Headphone monitoring broadcast standar industri berkabel spiral permanen.",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "40mm Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 63.0,
+        "sensitivityDbPerMw": 106.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "fixedCable",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Broadcast", "Closed-Back", "Lipat"]
+      }
+    },
+    {
+      "id": "hp_philips_shp9500",
+      "category": "transducer",
+      "brand": "Philips",
+      "model": "SHP9500",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "budget",
+      "specSource": "Philips Official Spec",
+      "notes": "Open-back ringan dengan soket 3.5mm standar yang sangat mudah dipadukan dengan kabel umum.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "50mm Neodymium",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 101.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "single35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "brightDetail",
+        "tuningTags": ["Open-Back", "Nyaman", "Single 3.5mm"]
+      }
+    },
+    {
+      "id": "hp_audeze_mm100",
+      "category": "transducer",
+      "brand": "Audeze",
+      "model": "MM-100",
+      "archetype": "planarHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Audeze Official Spec",
+      "notes": "Planar studio 90mm efisien (18 Ohm, 98 dB/mW) dengan kabel single 3.5mm di sisi kiri atau kanan.",
+      "transducerSpecs": {
+        "formFactor": "overEarOpen",
+        "driverConfig": "90mm Planar Magnetic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 18.0,
+        "sensitivityDbPerMw": 98.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "single35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "neutralHarman",
+        "tuningTags": ["Planar", "Studio", "Single 3.5mm"]
+      }
+    },
+    {
+      "id": "hp_meze_99_classics",
+      "category": "transducer",
+      "brand": "Meze Audio",
+      "model": "99 Classics",
+      "archetype": "lowZDynamicHeadphone",
+      "priceTier": "midfi",
+      "specSource": "Meze Audio Official Spec",
+      "notes": "Closed-back cup kayu walnut dengan suara hangat dan efisiensi tinggi.",
+      "transducerSpecs": {
+        "formFactor": "overEarClosed",
+        "driverConfig": "40mm Dynamic",
+        "driverTopologyRisk": false,
+        "impedanceOhm": 32.0,
+        "sensitivityDbPerMw": 103.0,
+        "sensitivityDbPerVrms": null,
+        "connector": "dual35mm",
+        "nozzleDiameterMm": null,
+        "tuningProfile": "warmBassy",
+        "tuningTags": ["Kayu Walnut", "Bassy", "Mudah Didorong"]
+      }
+    },
+    {
+      "id": "dac_apple_usbc_us",
+      "category": "dac_amp",
+      "brand": "Apple",
+      "model": "USB-C to 3.5mm Adapter (US A2049)",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "Audio Science Review (ASR) Measurement (A2049)",
+      "notes": "Dongle referensi ultra-ringkas ~1.0 Vrms dengan Z_out 0.9 Ohm (berdasarkan pengukuran ASR).",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.9,
+            "maxPowerMwAt32Ohm": 31.0,
+            "maxPowerMwAt300Ohm": 3.3,
+            "maxVoltageVrms": 1.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_apple_usbc_eu",
+      "category": "dac_amp",
+      "brand": "Apple",
+      "model": "USB-C to 3.5mm Adapter (EU A2155)",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "Independent Bench Measurement (EU Voltage Limit)",
+      "notes": "Versi Eropa dibatasi ~0.5 Vrms (-6 dB dibanding versi US); cukup untuk IEM sensitif, kurang untuk headphone berat.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.9,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 0.5,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_jcally_jm6_pro",
+      "category": "dac_amp",
+      "brand": "JCALLY",
+      "model": "JM6 Pro (CX31993 + MAX97220)",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "JCALLY Spec + Reference Audio Analyzer Bench",
+      "notes": "Dongle budget bertenaga 60 mW @ 32 Ohm dengan op-amp terpisah.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.5,
+            "maxPowerMwAt32Ohm": 60.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 1.6,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_moondrop_dawn_pro",
+      "category": "dac_amp",
+      "brand": "Moondrop",
+      "model": "Dawn Pro",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "Moondrop Official Spec + Reference Audio Analyzer Z_out",
+      "notes": "Dual CS43131 dengan 100-step hardware volume dan output 3.5mm + 4.4mm balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.4,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 0.4,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 4.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_tempotec_bhd_pro",
+      "category": "dac_amp",
+      "brand": "TempoTec",
+      "model": "Sonata BHD Pro",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "TempoTec Official Spec",
+      "notes": "Dongle dual CS43131 dengan impedansi output 0.2 Ohm dan daya 280 mW balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.2,
+            "maxPowerMwAt32Ohm": 125.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 0.2,
+            "maxPowerMwAt32Ohm": 280.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 4.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_cayin_ru6",
+      "category": "dac_amp",
+      "brand": "Cayin",
+      "model": "RU6",
+      "archetype": "usbDongle",
+      "priceTier": "midfi",
+      "specSource": "Cayin Official Spec",
+      "notes": "Dongle R-2R 24-bit diskrit dengan volume resistor ladder.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.5,
+            "maxPowerMwAt32Ohm": 138.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 213.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_cayin_ru7",
+      "category": "dac_amp",
+      "brand": "Cayin",
+      "model": "RU7",
+      "archetype": "usbDongle",
+      "priceTier": "midfi",
+      "specSource": "Cayin Official Spec",
+      "notes": "Dongle 1-bit DSD diskrit dengan daya balanced 400 mW @ 32 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.5,
+            "maxPowerMwAt32Ohm": 160.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 400.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_shanling_ua1_plus",
+      "category": "dac_amp",
+      "brand": "Shanling",
+      "model": "UA1 Plus",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "Shanling Official Spec",
+      "notes": "Dongle mini dual CS43131 3.5mm ringan untuk IEM harian.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 80.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 1.6,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_shanling_ua4",
+      "category": "dac_amp",
+      "brand": "Shanling",
+      "model": "UA4",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "Shanling Official Spec",
+      "notes": "Dongle ES9069Q dengan layar OLED dan kontrol hardware gain.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.4,
+            "maxPowerMwAt32Ohm": 137.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.1,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 0.8,
+            "maxPowerMwAt32Ohm": 211.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_shanling_m0_pro",
+      "category": "dac_amp",
+      "brand": "Shanling",
+      "model": "M0 Pro",
+      "archetype": "portableBtDac",
+      "priceTier": "budget",
+      "specSource": "Shanling Official Spec",
+      "notes": "DAP mikro ultraringan dengan output 3.5mm standar (mendukung mode balanced via adapter 3.5mm khusus 5-pin).",
+      "dacAmpSpecs": {
+        "formFactor": "dap",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 90.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 1.7,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_hiby_fc3",
+      "category": "dac_amp",
+      "brand": "HiBy",
+      "model": "FC3",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "HiBy Official Spec",
+      "notes": "Dongle ES9281AC Pro berdaya 70 mW @ 32 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 70.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_hiby_fc4",
+      "category": "dac_amp",
+      "brand": "HiBy",
+      "model": "FC4",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "HiBy Official Spec",
+      "notes": "Dongle dual ES9219C berdaya 340 mW @ 32 Ohm lewat output balanced 4.4mm.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 110.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 340.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_hiby_r3_ii",
+      "category": "dac_amp",
+      "brand": "HiBy",
+      "model": "R3 II",
+      "archetype": "portableBtDac",
+      "priceTier": "midfi",
+      "specSource": "HiBy Official Spec",
+      "notes": "DAP saku ringkas dengan fitur MSEB/PEQ dan output 4.4mm balanced 380 mW.",
+      "dacAmpSpecs": {
+        "formFactor": "dap",
+        "hasHardwarePeq": true,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 380.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_hiby_r4",
+      "category": "dac_amp",
+      "brand": "HiBy",
+      "model": "R4",
+      "archetype": "portableBtDac",
+      "priceTier": "midfi",
+      "specSource": "HiBy Official Spec + Bench Measurement",
+      "notes": "DAP Android Class-A amp dengan PEQ sistem penuh dan output 525 mW balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "dap",
+        "hasHardwarePeq": true,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.5,
+            "maxPowerMwAt32Ohm": 165.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 0.5,
+            "maxPowerMwAt32Ohm": 525.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_ka11",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "KA11",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "Dongle single-ended 3.5mm bertenaga tinggi 200 mW @ 32 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 200.0,
+            "maxPowerMwAt300Ohm": 22.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_ka13",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "KA13",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "Dongle dual CS43131 dengan Desktop Mode 550 mW @ 32 Ohm di port 4.4mm balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 170.0,
+            "maxPowerMwAt300Ohm": 19.5,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 550.0,
+            "maxPowerMwAt300Ohm": 78.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_ka17",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "KA17",
+      "archetype": "usbDongle",
+      "priceTier": "midfi",
+      "specSource": "FiiO Official Spec",
+      "notes": "Dongle flagship dengan 10-band hardware PEQ bawaan dan port daya eksternal hingga 650 mW @ 32 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": true,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 270.0,
+            "maxPowerMwAt300Ohm": 30.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 650.0,
+            "maxPowerMwAt300Ohm": 90.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_btr15",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "BTR15",
+      "archetype": "portableBtDac",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "Bluetooth/USB DAC/Amp portabel dengan global PEQ dan dual-output 3.5mm + 4.4mm.",
+      "dacAmpSpecs": {
+        "formFactor": "btDac",
+        "hasHardwarePeq": true,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 1.5,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 3.2,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_k5_pro_ess",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "K5 Pro ESS",
+      "archetype": "desktopAmp",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "DAC/Amp desktop bertenaga besar (1500 mW @ 32 Ohm) dengan soket 6.35mm single-ended.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": 1.2,
+            "maxPowerMwAt32Ohm": 1500.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_k7",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "K7",
+      "archetype": "desktopAmp",
+      "priceTier": "midfi",
+      "specSource": "FiiO Official Spec",
+      "notes": "DAC/Amp desktop THX AAA 788+ fully balanced hingga 2000 mW @ 32 Ohm dan 560 mW @ 300 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 1220.0,
+            "maxPowerMwAt300Ohm": 140.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 2000.0,
+            "maxPowerMwAt300Ohm": 560.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_fiio_k11",
+      "category": "dac_amp",
+      "brand": "FiiO",
+      "model": "K11",
+      "archetype": "desktopAmp",
+      "priceTier": "budget",
+      "specSource": "FiiO Official Spec",
+      "notes": "DAC/Amp desktop ramping dengan kontrol volume digital presisi tanpa channel imbalance.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 520.0,
+            "maxPowerMwAt300Ohm": 60.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": 1400.0,
+            "maxPowerMwAt300Ohm": 250.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_ibasso_dc03_pro",
+      "category": "dac_amp",
+      "brand": "iBasso",
+      "model": "DC03 Pro",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "iBasso Official Spec",
+      "notes": "Dongle 3.5mm ultra-rendah impedansi (< 0.12 Ohm) untuk IEM sensitif dan multi-BA.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.12,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_ibasso_dc04_pro",
+      "category": "dac_amp",
+      "brand": "iBasso",
+      "model": "DC04 Pro",
+      "archetype": "usbDongle",
+      "priceTier": "budget",
+      "specSource": "iBasso Official Spec",
+      "notes": "Dongle dual CS43131 + FPGA dengan output 3.5mm dan 4.4mm balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "dongle",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.2,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 0.4,
+            "maxPowerMwAt32Ohm": 280.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 4.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_qudelix_5k",
+      "category": "dac_amp",
+      "brand": "Qudelix",
+      "model": "5K",
+      "archetype": "portableBtDac",
+      "priceTier": "budget",
+      "specSource": "Qudelix Official Spec",
+      "notes": "Referensi Bluetooth/USB DAC/Amp dengan 20-band PEQ bawaan (siap terima ekspor .txt dari tab PEQ) serta port 2.5mm BAL.",
+      "dacAmpSpecs": {
+        "formFactor": "btDac",
+        "hasHardwarePeq": true,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 80.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 2.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal25",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 240.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 4.0,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_topping_dx3_pro_plus",
+      "category": "dac_amp",
+      "brand": "Topping",
+      "model": "DX3 Pro+",
+      "archetype": "desktopAmp",
+      "priceTier": "midfi",
+      "specSource": "Topping Official Datasheet",
+      "notes": "Desktop DAC/Amp kombo ultra-bersih (< 0.1 Ohm Z_out, 1800 mW @ 32 Ohm, 250 mW @ 300 Ohm).",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 0.1,
+            "maxPowerMwAt32Ohm": 1800.0,
+            "maxPowerMwAt300Ohm": 250.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_topping_l30_ii",
+      "category": "dac_amp",
+      "brand": "Topping",
+      "model": "L30 II",
+      "archetype": "desktopAmp",
+      "priceTier": "budget",
+      "specSource": "Topping Official Datasheet",
+      "notes": "Amp headphone murni bertenaga sangat tinggi (2700 mW @ 32 Ohm, 560 mW @ 300 Ohm) dengan Z_out < 0.1 Ohm.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": 0.1,
+            "maxPowerMwAt32Ohm": 2700.0,
+            "maxPowerMwAt300Ohm": 560.0,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_schiit_magni_unity",
+      "category": "dac_amp",
+      "brand": "Schiit",
+      "model": "Magni Unity",
+      "archetype": "desktopAmp",
+      "priceTier": "budget",
+      "specSource": "Schiit Audio Official Spec",
+      "notes": "Amp desktop diskrit berdaya besar (> 2.5 W @ 32 Ohm) dan impedansi output sangat rendah.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": 0.2,
+            "maxPowerMwAt32Ohm": 2500.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_jds_labs_atom_amp_plus",
+      "category": "dac_amp",
+      "brand": "JDS Labs",
+      "model": "Atom Amp+",
+      "archetype": "desktopAmp",
+      "priceTier": "budget",
+      "specSource": "JDS Labs Official Spec",
+      "notes": "Amp desktop transparan (1 W @ 32 Ohm, hingga 9.05 Vrms di beban 600 Ohm) dengan 2 level gain.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": 0.7,
+            "maxPowerMwAt32Ohm": 1000.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 9.05,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_ifi_zen_dac_v2",
+      "category": "dac_amp",
+      "brand": "iFi Audio",
+      "model": "ZEN DAC V2",
+      "archetype": "desktopAmp",
+      "priceTier": "midfi",
+      "specSource": "iFi Audio Official Spec",
+      "notes": "DAC/Amp desktop USB dengan fitur TrueBass analog serta output 6.35mm & 4.4mm balanced.",
+      "dacAmpSpecs": {
+        "formFactor": "desktop",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se635",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 280.0,
+            "maxPowerMwAt300Ohm": 36.0,
+            "maxVoltageVrms": 3.3,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 6.2,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_ifi_hip_dac_3",
+      "category": "dac_amp",
+      "brand": "iFi Audio",
+      "model": "hip-dac 3",
+      "archetype": "portableBtDac",
+      "priceTier": "midfi",
+      "specSource": "iFi Audio Official Spec",
+      "notes": "DAC/Amp portabel USB-C berbaterai dengan sakelar iEMatch (untuk IEM sangat sensitif) & XBass.",
+      "dacAmpSpecs": {
+        "formFactor": "portable",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 280.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 3.2,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          },
+          {
+            "termination": "bal44",
+            "outputImpedanceOhm": 1.0,
+            "maxPowerMwAt32Ohm": 400.0,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": 6.3,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "dac_generic_phone_laptop_jack",
+      "category": "dac_amp",
+      "brand": "Generik",
+      "model": "Jack 3.5mm Bawaan Laptop / Ponsel",
+      "archetype": "phoneAudioJack",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Representasi output audio bawaan motherboard/ponsel; nilai pasti berbeda per perangkat sehingga angka dibiarkan null.",
+      "dacAmpSpecs": {
+        "formFactor": "portable",
+        "hasHardwarePeq": false,
+        "outputs": [
+          {
+            "termination": "se35",
+            "outputImpedanceOhm": null,
+            "maxPowerMwAt32Ohm": null,
+            "maxPowerMwAt300Ohm": null,
+            "maxVoltageVrms": null,
+            "noiseFloorUvr": null,
+            "snrDb": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_tripowin_zonie_2pin_35",
+      "category": "cable",
+      "brand": "Tripowin",
+      "model": "Zonie 16-Core (2-Pin 0.78mm / 3.5mm SE)",
+      "archetype": "standardSeCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel anyam lembut minim efek memori dan minim mikrofonik.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "se35",
+        "interchangeablePlugs": [],
+        "isBalanced": false,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Sangat Lentur", "Minim Mikrofonik", "Pre-formed Earhook"]
+      }
+    },
+    {
+      "id": "cable_tripowin_zonie_2pin_44",
+      "category": "cable",
+      "brand": "Tripowin",
+      "model": "Zonie 16-Core (2-Pin 0.78mm / 4.4mm BAL)",
+      "archetype": "balancedCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Varian balanced 4.4mm Pentaconn untuk memaksimalkan headroom port balanced DAC.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": [],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Sangat Lentur", "Minim Mikrofonik", "Balanced 4.4mm"]
+      }
+    },
+    {
+      "id": "cable_tripowin_zonie_qdc_35",
+      "category": "cable",
+      "brand": "Tripowin",
+      "model": "Zonie 16-Core (QDC / 3.5mm SE)",
+      "archetype": "standardSeCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Khusus IEM dengan soket QDC berselubung seperti KZ Castor / ZSN Pro 2.",
+      "cableSpecs": {
+        "transducerConnector": "qdc",
+        "sourcePlug": "se35",
+        "interchangeablePlugs": [],
+        "isBalanced": false,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Konektor QDC Berselubung", "Lentur", "Minim Mikrofonik"]
+      }
+    },
+    {
+      "id": "cable_tripowin_zonie_mmcx_35",
+      "category": "cable",
+      "brand": "Tripowin",
+      "model": "Zonie 16-Core (MMCX / 3.5mm SE)",
+      "archetype": "standardSeCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel MMCX standar (untuk soket recessed seperti IE 200/600 mungkin perlu cincin adaptor/modifikasi).",
+      "cableSpecs": {
+        "transducerConnector": "mmcx",
+        "sourcePlug": "se35",
+        "interchangeablePlugs": [],
+        "isBalanced": false,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Konektor MMCX Putar", "Lentur", "Minim Mikrofonik"]
+      }
+    },
+    {
+      "id": "cable_tripowin_amber_modular",
+      "category": "cable",
+      "brand": "Tripowin",
+      "model": "Amber Modular (2-Pin 0.78mm)",
+      "archetype": "modularCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Plug modular lepas-pasang (3.5mm SE, 2.5mm BAL, 4.4mm BAL) tanpa perlu ganti kabel.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "se35",
+        "interchangeablePlugs": ["bal25", "bal44"],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Plug Modular 3-in-1", "Ringan"]
+      }
+    },
+    {
+      "id": "cable_xinhs_8core_44",
+      "category": "cable",
+      "brand": "Xinhs",
+      "model": "8-Core Braided (2-Pin 0.78mm / 4.4mm BAL)",
+      "archetype": "balancedCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel anyaman ringan dengan slider dagu rapi.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": [],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Ringan", "Minim Kusut", "Balanced 4.4mm"]
+      }
+    },
+    {
+      "id": "cable_openheart_dual35_44",
+      "category": "cable",
+      "brand": "OpenHeart",
+      "model": "8-Core Headphone Cable (Dual 3.5mm / 4.4mm BAL)",
+      "archetype": "balancedCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Untuk headphone dual 3.5mm (HIFIMAN Sundara/Edition XS, FiiO FT1/FT3) ke port 4.4mm balanced.",
+      "cableSpecs": {
+        "transducerConnector": "dual35mm",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": [],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Lapisan Kain", "Bebas Memori", "Headphone Balanced"]
+      }
+    },
+    {
+      "id": "cable_openheart_senn6xx_44",
+      "category": "cable",
+      "brand": "OpenHeart",
+      "model": "8-Core HD6xx Cable (Sennheiser 2-Pin / 4.4mm BAL)",
+      "archetype": "balancedCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Membuka akses port balanced untuk Sennheiser HD 600 / HD 650 / HD 6XX.",
+      "cableSpecs": {
+        "transducerConnector": "sennheiser2Pin",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": [],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Konektor Sennheiser HD6xx", "Lentur", "Balanced 4.4mm"]
+      }
+    },
+    {
+      "id": "cable_nicehck_blackcat_se",
+      "category": "cable",
+      "brand": "NiceHCK",
+      "model": "BlackCat (2-Pin 0.78mm / 3.5mm SE)",
+      "archetype": "standardSeCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel berlapis kain (*paracord*) tahan tarik dengan tampilan hitam.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "se35",
+        "interchangeablePlugs": [],
+        "isBalanced": false,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Selongsong Kain", "Agak Tebal"]
+      }
+    },
+    {
+      "id": "cable_nicehck_jialai_mmcx_44",
+      "category": "cable",
+      "brand": "NiceHCK",
+      "model": "Jialai JLY2 (MMCX / 4.4mm BAL)",
+      "archetype": "balancedCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel MMCX balanced ringan untuk penggunaan portabel.",
+      "cableSpecs": {
+        "transducerConnector": "mmcx",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": [],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Konektor MMCX", "Ringan", "Balanced 4.4mm"]
+      }
+    },
+    {
+      "id": "cable_dunu_lyre_mini",
+      "category": "cable",
+      "brand": "DUNU",
+      "model": "Lyre Mini Q-Lock Modular (2-Pin 0.78mm)",
+      "archetype": "modularCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Sistem pengunci Q-Lock Mini dengan plug bawaan 3.5mm SE dan 4.4mm BAL.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "bal44",
+        "interchangeablePlugs": ["se35"],
+        "isBalanced": true,
+        "cableResistanceOhm": null,
+        "ergonomics": ["Selongsong Nylon", "Q-Lock Modular", "Tahan Lama"]
+      }
+    },
+    {
+      "id": "cable_moondrop_freedsp",
+      "category": "cable",
+      "brand": "Moondrop",
+      "model": "FreeDSP USB-C (2-Pin 0.78mm / Hardware PEQ)",
+      "archetype": "standardSeCable",
+      "priceTier": "budget",
+      "specSource": null,
+      "notes": "Kabel USB-C berchip DAC + DSP internal sehingga langsung terhubung ke port USB-C tanpa dongle terpisah.",
+      "cableSpecs": {
+        "transducerConnector": "twoPin078",
+        "sourcePlug": "usbC",
+        "interchangeablePlugs": [],
+        "isBalanced": false,
+        "cableResistanceOhm": null,
+        "ergonomics": ["DAC+PEQ Internal USB-C", "Mikrofon In-line"]
+      }
+    },
+    {
+      "id": "tip_spinfit_cp100",
+      "category": "eartip_filter",
+      "brand": "SpinFit",
+      "model": "CP100",
+      "archetype": "narrowBoreEartip",
+      "priceTier": "budget",
+      "specSource": "SpinFit Geometry & Acoustic Tendency",
+      "notes": "Leher fleksibel berputar menjaga seal kedap di telinga; bore cukup sempit menjaga fokus bass.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "narrow",
+        "acousticTendency": "bassFocus",
+        "fitNotes": "Nozzle 4.5–5.5 mm; mengurangi lelah di saluran telinga bengkok."
+      }
+    },
+    {
+      "id": "tip_spinfit_w1",
+      "category": "eartip_filter",
+      "brand": "SpinFit",
+      "model": "W1",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "SpinFit Geometry & Acoustic Tendency",
+      "notes": "Silikon medis dual-layer lengket untuk menjaga seal stabil tanpa menekan treble.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "medium",
+        "acousticTendency": "neutralSeal",
+        "fitNotes": "Cocok untuk IEM ber-nozzle lebar seperti Blessing 3 / Zero:RED."
+      }
+    },
+    {
+      "id": "tip_spinfit_cp145",
+      "category": "eartip_filter",
+      "brand": "SpinFit",
+      "model": "CP145",
+      "archetype": "narrowBoreEartip",
+      "priceTier": "budget",
+      "specSource": "SpinFit Geometry & Acoustic Tendency",
+      "notes": "Bore medium dengan stem stabil untuk nozzle IEM berdiameter 4.5–5.5 mm.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "medium",
+        "acousticTendency": "vocalClarity",
+        "fitNotes": "Mudah dipasang pada IEM nozzle sedang dan panjang."
+      }
+    },
+    {
+      "id": "tip_dunu_sns",
+      "category": "eartip_filter",
+      "brand": "DUNU",
+      "model": "S&S (Stage & Studio)",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Bore Geometry (Straight-Wall Wide Bore)",
+      "notes": "Bentuk silinder lurus berkekuatan pegang tinggi dan lubang cukup lebar menjaga udara treble.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "wide",
+        "acousticTendency": "openTreble",
+        "fitNotes": "Sering terasa sedikit lebih panjang (shallow-to-mid insertion)."
+      }
+    },
+    {
+      "id": "tip_tangzu_sancai_balanced",
+      "category": "eartip_filter",
+      "brand": "Tangzu",
+      "model": "Tang Sancai (Balanced)",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Tangzu Design & Acoustic Geometry",
+      "notes": "Permukaan bertekstur mengurangi penumpukan tekanan vakum untuk pemakaian lama.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "medium",
+        "acousticTendency": "neutralSeal",
+        "fitNotes": "Nyaman untuk IEM unvented (tanpa lubang ventilasi) seperti Orchestra Lite."
+      }
+    },
+    {
+      "id": "tip_tangzu_sancai_wide",
+      "category": "eartip_filter",
+      "brand": "Tangzu",
+      "model": "Tang Sancai (Wide Bore)",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Tangzu Design & Acoustic Geometry",
+      "notes": "Lubang corong lebar menjaga artikulasi upper-mid dan treble tetap terbuka.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "wide",
+        "acousticTendency": "openTreble",
+        "fitNotes": "Mengurangi rasa pengap di telinga berkat tekstur alur tekanan."
+      }
+    },
+    {
+      "id": "tip_divinus_velvet",
+      "category": "eartip_filter",
+      "brand": "Divinus",
+      "model": "Velvet",
+      "archetype": "narrowBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Divinus Design & Acoustic Geometry",
+      "notes": "Permukaan matte sangat lembut dengan bentuk oval membulat yang menjaga seal sub-bass.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "narrow",
+        "acousticTendency": "bassFocus",
+        "fitNotes": "Nozzle 4–6 mm; sangat nyaman untuk pemakaian berjam-jam."
+      }
+    },
+    {
+      "id": "tip_tri_clarion",
+      "category": "eartip_filter",
+      "brand": "TRI",
+      "model": "Clarion",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Bore Geometry (Wide Bore)",
+      "notes": "Wide-bore ekonomis dengan dinding agak kaku; mencegah penyempitan lubang corong.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "wide",
+        "acousticTendency": "openTreble",
+        "fitNotes": "Pilih 1 ukuran lebih kecil bila dindingnya terasa kaku."
+      }
+    },
+    {
+      "id": "tip_final_type_e",
+      "category": "eartip_filter",
+      "brand": "Final Audio",
+      "model": "Type E",
+      "archetype": "narrowBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Final Audio Acoustic Geometry",
+      "notes": "Bore sempit klasik; efektif merapikan puncak treble tajam serta menjaga seal bass.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "narrow",
+        "acousticTendency": "bassFocus",
+        "fitNotes": "Stem kecil 4.0–5.0 mm (termasuk adaptor untuk nozzle kecil Shure/Etymotic)."
+      }
+    },
+    {
+      "id": "tip_moondrop_spring_tips",
+      "category": "eartip_filter",
+      "brand": "Moondrop",
+      "model": "Spring Tips",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Moondrop Design & Acoustic Geometry",
+      "notes": "Silikon cair pendek ber-bore lebar; menjaga upper-mid tetap terbuka namun kurang isolatif pada beberapa telinga.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "wide",
+        "acousticTendency": "openTreble",
+        "fitNotes": "Berdiameter sedikit lebih kecil dibanding ukuran label standar."
+      }
+    },
+    {
+      "id": "tip_azla_xelastec",
+      "category": "eartip_filter",
+      "brand": "AZLA",
+      "model": "SednaEarfit XELASTEC",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "AZLA TPE Acoustic Geometry",
+      "notes": "Material TPE termoplastik menyesuaikan bentuk kanal telinga lewat suhu tubuh untuk seal maksimal.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "medium",
+        "acousticTendency": "neutralSeal",
+        "fitNotes": "Ukuran sedikit lebih besar dari standar; sangat lengket."
+      }
+    },
+    {
+      "id": "tip_azla_vivid",
+      "category": "eartip_filter",
+      "brand": "AZLA",
+      "model": "SednaEarfit Vivid Edition",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "AZLA Acoustic Geometry",
+      "notes": "Silikon lurus terstruktur untuk menjaga kejernihan vokal tanpa melemahkan seal.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "medium",
+        "acousticTendency": "vocalClarity",
+        "fitNotes": "Cocok untuk IEM ber-nozzle pendek."
+      }
+    },
+    {
+      "id": "tip_comply_foam",
+      "category": "eartip_filter",
+      "brand": "Comply",
+      "model": "T-Series Memory Foam",
+      "archetype": "memoryFoamEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Foam Damping Behavior",
+      "notes": "Busa memori berisolasi pasif tinggi yang cenderung meredam puncak treble tinggi/sibilance secara halus.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "foam",
+        "acousticTendency": "trebleDamping",
+        "fitNotes": "Perlu diganti berkala setelah beberapa minggu/bulan pemakaian."
+      }
+    },
+    {
+      "id": "tip_generic_narrow_bore",
+      "category": "eartip_filter",
+      "brand": "Generik",
+      "model": "Silikon Narrow-Bore Standar",
+      "archetype": "narrowBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Bore Geometry",
+      "notes": "Referensi umum eartip berlubang sempit untuk menjaga bass dan mengurangi puncak treble.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "narrow",
+        "acousticTendency": "bassFocus",
+        "fitNotes": "Pastikan ukuran pas agar tidak bocor."
+      }
+    },
+    {
+      "id": "tip_generic_wide_bore",
+      "category": "eartip_filter",
+      "brand": "Generik",
+      "model": "Silikon Wide-Bore Standar",
+      "archetype": "wideBoreEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Bore Geometry",
+      "notes": "Referensi umum eartip berlubang lebar untuk membuka upper-mid/treble.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "wide",
+        "acousticTendency": "openTreble",
+        "fitNotes": "Periksa kekedapan bass setelah terpasang."
+      }
+    },
+    {
+      "id": "tip_generic_foam",
+      "category": "eartip_filter",
+      "brand": "Generik",
+      "model": "Eartip Memory Foam Standar",
+      "archetype": "memoryFoamEartip",
+      "priceTier": "budget",
+      "specSource": "Acoustic Foam Damping Behavior",
+      "notes": "Referensi eartip busa untuk isolasi maksimal dan redaman ringan di area treble.",
+      "eartipFilterSpecs": {
+        "kind": "eartip",
+        "boreProfile": "foam",
+        "acousticTendency": "trebleDamping",
+        "fitNotes": "Gulung perlahan sebelum dimasukkan agar mengembang merata."
+      }
+    },
+    {
+      "id": "filter_generic_nozzle_mesh",
+      "category": "eartip_filter",
+      "brand": "Generik",
+      "model": "Nozzle Damping Mesh / Tuning Filter",
+      "archetype": "nozzleFilter",
+      "priceTier": "budget",
+      "specSource": "Acoustic Mesh Impedance Behavior",
+      "notes": "Filter kasa tambahan di ujung nozzle untuk meredam puncak 3–8 kHz secara fisik.",
+      "eartipFilterSpecs": {
+        "kind": "nozzleFilter",
+        "boreProfile": "meshDampener",
+        "acousticTendency": "trebleDamping",
+        "fitNotes": "Jaga kebersihan dari kotoran telinga agar tidak menimbulkan channel imbalance."
+      }
+    }
+  ]
+}
