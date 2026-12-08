@@ -1,10 +1,10 @@
 # Audiophile Toolkit
 
-An open-source, offline-first, privacy-focused desktop audio inspector, lossless-aware converter, Blind ABX testing tool, and Parametric EQ manager built with Flutter. All inspection, spectrogram rendering, spectral analysis, audio conversion, Blind ABX preparation, and PEQ rendering/preview run locally via FFmpeg/FFprobe and `flutter_soloud` with no ads, telemetry, or cloud uploads.
+An open-source, offline-first, privacy-focused desktop audio inspector, lossless-aware converter, Blind ABX testing tool, Parametric EQ manager, and Rig Builder & Pairing Advisor built with Flutter. All inspection, spectrogram rendering, spectral analysis, audio conversion, Blind ABX preparation, PEQ rendering/preview, and rig compatibility analysis run locally via FFmpeg/FFprobe and `flutter_soloud` with no ads, telemetry, or cloud uploads.
 
-**Current release:** `v0.3.0` (Windows Desktop)
+**Current release:** `v0.4.0` (Windows Desktop)
 
-## Features (Desktop v0.3.0)
+## Features (Desktop v0.4.0)
 
 ### Audio Inspector
 - **Technical metadata via `ffprobe`:** codec, sample rate, bit depth, bitrate, channel count, duration, and file size across `FLAC`, `WAV`, `M4A`, `ALAC`, `AAC`, `MP3`, `OGG`, `OPUS`, `AIF`, and `AIFF`.
@@ -30,14 +30,22 @@ An open-source, offline-first, privacy-focused desktop audio inspector, lossless
 - **Scientific integrity & exact statistics:** `Random.secure()` per-trial assignment, strict anti-spoiler UI (no filenames, codecs, bitrates, or loudness deltas shown during active trials), play-`X`-first guard before submitting a guess, discarding partial scores/p-values on abort, exact one-tailed binomial *p*-value ($H_0: p = 0.5$) via `BigInt`, conservative plain-Indonesian interpretation, per-trial breakdown, and clipboard report copy.
 - For architecture and design rationale, see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md).
 
-### Parametric EQ Manager (`PEQ` Tab) *(New in v0.3.0)*
-- **Local profile library:** create, duplicate, edit details (including optional gear name, target curve, and notes for future Gear Library integration), delete, and persist PEQ profiles offline as atomic versioned JSON (`%APPDATA%\AudiophileToolkit\peq_profiles.json`).
+### Parametric EQ Manager (`PEQ` Tab)
+- **Local profile library:** create, duplicate, edit details (including optional gear name, target curve, and notes integrated with the `Rig` tab), delete, and persist PEQ profiles offline as atomic versioned JSON (`%APPDATA%\AudiophileToolkit\peq_profiles.json`).
 - **Equalizer APO / AutoEQ / Squiglink `.txt` import & export:** import from a `.txt` file or paste dialog (`PK`/`PEQ`, `LSC`/`LS`, `HSC`/`HS`, defaulting missing shelf `Q` to `0.7071` and reporting unsupported directives such as `GraphicEQ` or `LPQ`/`HPQ` as non-fatal warnings), plus Save As `.txt` and Copy to Clipboard.
 - **Pure-Flutter Frequency Response Curve (`20 Hz–20 kHz`):** interactive log-frequency magnitude plot computed with RBJ biquad math (`PeqDsp`), adaptive dB scale, `0 dB` reference line, active band markers, visual clipping highlight above `0 dB`, and pointer hover/tap exact Hz & dB readout.
 - **Preamp & Headroom protection:** manual preamp slider (`-18.0` to `+6.0 dB`), one-click **Auto Preamp** calculation, and a digital clipping warning whenever combined gain exceeds `0 dBFS`.
 - **Lockstep Live Preview (`Bypass` ↔ `EQ ON`):** offline FFmpeg RBJ (`f64`) rendering paired with click-free `flutter_soloud` dual-voice lockstep switching, suggested `25 s` loop window on tracks longer than `30 s` (editable or toggleable to full track), optional attenuation-only EBU R128 loudness matching, desktop keyboard shortcuts (`Space` Play/Pause, `B` Bypass, `E` EQ ON), and automatic pause when switching tabs.
 - **Converter Bake PEQ handoff:** attach any PEQ profile to `Converter` as a clearly badged, removable **`Bake PEQ Aktif`** banner without affecting Converter's bit-transparent default when detached.
 - For architecture and design rationale, see [`docs/v0.3-peq-design.md`](docs/v0.3-peq-design.md).
+
+### Rig Builder & Pairing Advisor (`Rig` Tab) *(New in v0.4.0)*
+- **128-item verified offline gear catalog:** built-in catalog (`assets/data/gear_catalog.json`) spanning IEMs/Headphones, DAC/Amps (with multi-output port specs), Cables, and Eartips/Filters, keeping unverified specs strictly `null` with transparent `specSource` attribution.
+- **Quick-Add Custom Gear & Gear Locker:** add any unlisted gear in seconds with `GearArchetype` fallback and nullable specs, manage saved rigs and custom items locally (`%APPDATA%\AudiophileToolkit\gear_locker.json`), and import/export shareable Gear Locker JSON packs.
+- **Data-honest pairing & safety audits:** live 6-topic audit covering the 1/8 impedance damping rule (`Z_load / Z_out`), SPL headroom with selectable `105 / 110 / 115 dB SPL` targets, noise-floor/hiss risk, physical connector & balanced-adapter safety checks, sound-preference synergy, and mechanical/fit notes.
+- **What-If swap & Markdown summary:** simulate swapping any 1 component in the rig with live audit deltas (and apply in one click), or copy a formatted Markdown rig summary to the clipboard.
+- **PEQ & ABX handoffs:** jump straight to `PEQ` to create a starter EQ draft (or open an existing matching profile by `gearName`) and jump to `ABX` to blind-test changes.
+- For architecture and design rationale, see [`docs/v0.4-rig-advisor-design.md`](docs/v0.4-rig-advisor-design.md).
 
 ## Requirements (Windows)
 
@@ -96,7 +104,8 @@ Planned phases from [`SPEC.md`](SPEC.md):
 - **v0.1 — Audio Inspector & Lossless-Aware Converter:** released for Windows Desktop.
 - **v0.2 — Blind ABX Test:** released for Windows Desktop (see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md)).
 - **v0.3 — Parametric EQ Manager:** released for Windows Desktop (see [`docs/v0.3-peq-design.md`](docs/v0.3-peq-design.md)).
-- **v0.4 — Gear Library & Extended Presets:** curated headphone/IEM gear profiles, target curve metadata, and additional preset export formats (Wavelet, Poweramp, EasyEffects).
+- **v0.4 — Rig Builder, Gear Catalog & Pairing Advisor:** released for Windows Desktop (see [`docs/v0.4-rig-advisor-design.md`](docs/v0.4-rig-advisor-design.md)).
+- **Extended EQ preset exports:** additional preset export formats (Wavelet, Poweramp, EasyEffects) and expanded catalog packs.
 - **Android native audio bridge:** implement `AudioEngineService` for Android using the shared Flutter UI and domain layer.
 
 ## License
