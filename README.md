@@ -1,10 +1,10 @@
 # Audiophile Toolkit
 
-An open-source, offline-first, privacy-focused desktop audio inspector and lossless-aware converter built with Flutter. All inspection, spectrogram rendering, spectral analysis, and audio conversion run locally via FFmpeg/FFprobe with no ads, telemetry, or cloud uploads.
+An open-source, offline-first, privacy-focused desktop audio inspector, lossless-aware converter, and Blind ABX testing tool built with Flutter. All inspection, spectrogram rendering, spectral analysis, audio conversion, and Blind ABX preparation run locally via FFmpeg/FFprobe and `flutter_soloud` with no ads, telemetry, or cloud uploads.
 
-**Current release:** `v0.1.0` (Windows Desktop)
+**Current release:** `v0.2.0` (Windows Desktop)
 
-## Features (Desktop v0.1.0)
+## Features (Desktop v0.2.0)
 
 ### Audio Inspector
 - **Technical metadata via `ffprobe`:** codec, sample rate, bit depth, bitrate, channel count, duration, and file size across `FLAC`, `WAV`, `M4A`, `ALAC`, `AAC`, `MP3`, `OGG`, `OPUS`, `AIF`, and `AIFF`.
@@ -20,6 +20,14 @@ An open-source, offline-first, privacy-focused desktop audio inspector and lossl
 - **7-tag UTF-8 metadata editor:** auto-fills `Title`, `Artist`, `Album`, `Album Artist`, `Track`, `Year`, and `Genre` from the source file before single-file conversion.
 - **Lossy-to-lossless warning:** displays a non-blocking warning when converting a lossy source into a lossless container (`FLAC`, `WAV`, or `ALAC`), since transcoding cannot recover discarded audio frequencies.
 - **Safe overwrite protection:** blocks overwriting the source file in place, confirms before replacing an existing file in single-file mode, supports `Skip` and `Auto-Rename` collision policies in batch mode, and lets you reveal the resulting file or folder in File Explorer.
+
+### Blind ABX Test *(New in v0.2.0)*
+- **Two setup modes:** **Bandingkan 2 File** (compare two existing audio files) and **Uji Cepat dari 1 File** (pick a lossless source as A and auto-generate a local temporary `MP3` `128`/`192`/`320` kbps or `Opus` `96`/`128`/`192` kbps comparison track B via FFmpeg, cleaned up automatically).
+- **Lockstep gapless switching (`flutter_soloud`):** decodes both tracks to uniform 24-bit stereo PCM WAVs (`max(srA, srB)` capped at `96000 Hz`), plays both voices in lockstep inside a single `VoiceGroup`, and crossfades (`6 ms`) smoothly among **A**, **B**, and **X** at the exact same playback position. Built with `no_xiph_libs: true` and `enable_vst3: false` to stay MIT/Zlib and lean.
+- **EBU R128 attenuation-only loudness matching:** optional pass-1 integrated loudness measurement and constant linear attenuation (respecting a `-1.0 dBTP` headroom ceiling, with zero dynamic compression or limiting) so volume differences do not bias listening.
+- **Loop segment & desktop shortcuts:** optional sample-accurate trimmed loop segment (`start`–`end` seconds), desktop keyboard shortcuts (`Space` Play/Pause, `A`/`1`, `B`/`2`, `X`/`3`), and automatic pause when switching to another tab.
+- **Scientific integrity & exact statistics:** `Random.secure()` per-trial assignment, strict anti-spoiler UI (no filenames, codecs, bitrates, or loudness deltas shown during active trials), play-`X`-first guard before submitting a guess, discarding partial scores/p-values on abort, exact one-tailed binomial *p*-value ($H_0: p = 0.5$) via `BigInt`, conservative plain-Indonesian interpretation, per-trial breakdown, and clipboard report copy.
+- For architecture and design rationale, see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md).
 
 ## Requirements (Windows)
 
@@ -47,8 +55,9 @@ For full algorithmic details, thresholds, and validation notes, see [`docs/cutof
 ## Building from Source & Running Tests
 
 ### Prerequisites
-- Flutter SDK (`>= 3.22.0`, Dart SDK `>= 3.4.0`) with Windows desktop support enabled
-- Visual Studio C++ desktop build tools (for `flutter build windows`)
+- Flutter SDK (`>= 3.41.0`, Dart SDK `>= 3.11.0`) with Windows desktop support enabled
+- Windows **Developer Mode** enabled (required by Flutter for Windows plugin symlinks)
+- Visual Studio C++ desktop build tools (MSVC & CMake, for `flutter build windows` and `flutter_soloud` native build hooks)
 - `ffmpeg` and `ffprobe` on `PATH`
 
 ### Commands
@@ -74,8 +83,9 @@ flutter test
 ## Roadmap
 
 Planned phases from [`SPEC.md`](SPEC.md):
+- **v0.1 — Audio Inspector & Lossless-Aware Converter:** released for Windows Desktop.
+- **v0.2 — Blind ABX Test:** released for Windows Desktop (see [`docs/v0.2-blind-abx-design.md`](docs/v0.2-blind-abx-design.md)).
 - **Android native audio bridge:** implement `AudioEngineService` for Android using the shared Flutter UI and domain layer.
-- **v0.2 — Blind ABX Test:** local file A/B/X listening test with EBU R128 loudness matching and statistical *p*-value scoring.
 - **v0.3 — Parametric EQ Manager:** AutoEQ/Squiglink curve import and preset export for EqualizerAPO, Wavelet, Poweramp, and EasyEffects.
 
 ## License
