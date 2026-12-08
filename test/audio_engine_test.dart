@@ -291,6 +291,38 @@ void main() {
         }
       },
     );
+
+    test(
+      'emits -af only when audioFilterGraph is non-empty while keeping -n and metadata',
+      () {
+        final plainArgs = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.flac',
+          outputPath: '/out/song.flac',
+          format: AudioOutputFormat.flac,
+          audioFilterGraph: '   ',
+        );
+        expect(plainArgs, isNot(contains('-af')));
+        expect(plainArgs.first, '-n');
+        expect(plainArgs, containsAllInOrder(['-map_metadata', '0']));
+
+        const filter =
+            'volume=-4.200dB:precision=double,equalizer=f=1000:t=q:w=1.4:g=4.2:r=f64';
+        final eqArgs = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.flac',
+          outputPath: '/out/song.mp3',
+          format: AudioOutputFormat.mp3,
+          bitrateKbps: 320,
+          audioFilterGraph: filter,
+        );
+        expect(eqArgs.first, '-n');
+        expect(eqArgs, containsAllInOrder(['-map_metadata', '0']));
+        expect(eqArgs, containsAllInOrder(['-af', filter]));
+        expect(
+          eqArgs,
+          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '320k']),
+        );
+      },
+    );
   });
 
   group('DesktopAudioEngineService binary errors', () {

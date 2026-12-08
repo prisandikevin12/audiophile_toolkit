@@ -17,6 +17,7 @@ abstract class AudioEngineService {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   });
 }
 
@@ -143,6 +144,7 @@ class FfmpegCommandBuilder {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   }) {
     final args = <String>[
       overwrite ? '-y' : '-n',
@@ -153,6 +155,11 @@ class FfmpegCommandBuilder {
       '-map_metadata',
       '0',
     ];
+
+    final trimmedFilter = audioFilterGraph?.trim();
+    if (trimmedFilter != null && trimmedFilter.isNotEmpty) {
+      args.addAll(['-af', trimmedFilter]);
+    }
 
     switch (format) {
       case AudioOutputFormat.flac:

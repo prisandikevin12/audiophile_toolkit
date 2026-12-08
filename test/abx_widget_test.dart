@@ -73,6 +73,7 @@ class _StubAudioEngine implements AudioEngineService {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   }) async {}
 }
 

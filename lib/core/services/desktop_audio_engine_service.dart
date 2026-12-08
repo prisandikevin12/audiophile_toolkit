@@ -188,6 +188,7 @@ class DesktopAudioEngineService implements AudioEngineService {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   }) async {
     final args = FfmpegCommandBuilder.buildConvertArgs(
       inputPath: inputPath,
@@ -196,6 +197,7 @@ class DesktopAudioEngineService implements AudioEngineService {
       overrideTags: overrideTags,
       overwrite: overwrite,
       bitrateKbps: bitrateKbps,
+      audioFilterGraph: audioFilterGraph,
     );
     final result = await _exec(
       ffmpegBinary,

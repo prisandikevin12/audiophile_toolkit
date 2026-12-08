@@ -996,6 +996,7 @@ class _TestAudioEngine implements AudioEngineService {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   }) async {
     conversions++;
     this.outputPath = outputPath;

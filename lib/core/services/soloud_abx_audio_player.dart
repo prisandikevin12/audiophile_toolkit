@@ -111,14 +111,53 @@ class LiveSoloudBackend implements SoloudBackend {
       _soloud.disposeSource(source as AudioSource);
 }
 
+/// Coordinates ownership of the process-global [SoLoud.instance] across
+/// features (ABX Test and PEQ Preview) so loading in one cleanly unloads the other.
+class SoloudSessionCoordinator {
+  static final SoloudSessionCoordinator shared = SoloudSessionCoordinator();
+
+  Object? _activeOwner;
+  Future<void> Function()? _onRelease;
+
+  Object? get activeOwner => _activeOwner;
+
+  Future<void> acquire(Object owner, Future<void> Function() onRelease) async {
+    final prevOwner = _activeOwner;
+    final prevRelease = _onRelease;
+    if (prevOwner != null &&
+        !identical(prevOwner, owner) &&
+        prevRelease != null) {
+      _activeOwner = null;
+      _onRelease = null;
+      await prevRelease();
+    }
+    _activeOwner = owner;
+    _onRelease = onRelease;
+  }
+
+  void release(Object owner) {
+    if (identical(_activeOwner, owner)) {
+      _activeOwner = null;
+      _onRelease = null;
+    }
+  }
+}
+
 class SoloudAbxAudioPlayer implements AbxAudioPlayer {
   SoloudAbxAudioPlayer({
     SoloudBackend? backend,
+    SoloudSessionCoordinator? coordinator,
     this.crossfadeDuration = const Duration(milliseconds: 6),
     this.positionPollInterval = const Duration(milliseconds: 100),
-  }) : _backend = backend ?? LiveSoloudBackend();
+  }) : _backend = backend ?? LiveSoloudBackend(),
+       _coordinator =
+           coordinator ??
+           (backend == null
+               ? SoloudSessionCoordinator.shared
+               : SoloudSessionCoordinator());
 
   final SoloudBackend _backend;
+  final SoloudSessionCoordinator _coordinator;
   final Duration crossfadeDuration;
   final Duration positionPollInterval;
   final _stateController = StreamController<AbxPlaybackState>.broadcast();
@@ -160,6 +199,7 @@ class SoloudAbxAudioPlayer implements AbxAudioPlayer {
       throw StateError('SoloudAbxAudioPlayer sudah di-dispose.');
     }
 
+    await _coordinator.acquire(this, unload);
     await _unloadInternal(emitIdle: false);
 
     if (!_backend.isInitialized || _initializedSampleRateHz != sampleRateHz) {
@@ -302,6 +342,7 @@ class SoloudAbxAudioPlayer implements AbxAudioPlayer {
   @override
   Future<void> unload() async {
     if (_disposed) return;
+    _coordinator.release(this);
     await _unloadInternal(emitIdle: true);
   }
 
@@ -355,6 +396,7 @@ class SoloudAbxAudioPlayer implements AbxAudioPlayer {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _coordinator.release(this);
     await _unloadInternal(emitIdle: false);
     if (_initializedBySelf && _backend.isInitialized) {
       _backend.deinit();

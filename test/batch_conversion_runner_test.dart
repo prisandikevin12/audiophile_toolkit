@@ -244,6 +244,48 @@ void main() {
         expect(renameEngine.overwrites, [false, false]);
       },
     );
+
+    test('forwards optional audioFilterGraph to engine.convertAudio', () async {
+      final engine = _FakeBatchEngine();
+      const filter =
+          'volume=-3.000dB:precision=double,lowshelf=f=105:t=q:w=0.71:g=3:p=2:r=f64';
+      final summary =
+          await BatchConversionRunner(
+            engine: engine,
+            outputFiles: _FakeOutputFiles(),
+          ).run(
+            items: const [
+              ConversionQueueItem(sourcePath: 'C:/in/a.flac'),
+              ConversionQueueItem(sourcePath: 'C:/in/b.flac'),
+            ],
+            outputDirectory: 'C:/out',
+            format: AudioOutputFormat.flac,
+            audioFilterGraph: filter,
+          );
+
+      expect(summary.doneCount, 2);
+      expect(engine.filterGraphs, [filter, filter]);
+    });
+
+    test('forwards optional audioFilterGraph to engine.convertAudio', () async {
+      final engine = _FakeBatchEngine();
+      const filter = 'volume=-3.000dB:precision=double,lowshelf=f=105:t=q:w=0.71:g=3:p=2:r=f64';
+      final summary = await BatchConversionRunner(
+        engine: engine,
+        outputFiles: _FakeOutputFiles(),
+      ).run(
+        items: const [
+          ConversionQueueItem(sourcePath: 'C:/in/a.flac'),
+          ConversionQueueItem(sourcePath: 'C:/in/b.flac'),
+        ],
+        outputDirectory: 'C:/out',
+        format: AudioOutputFormat.flac,
+        audioFilterGraph: filter,
+      );
+
+      expect(summary.doneCount, 2);
+      expect(engine.filterGraphs, [filter, filter]);
+    });
   });
 }
 
@@ -256,6 +298,7 @@ class _FakeBatchEngine implements AudioEngineService {
   final convertedOutputs = <String>[];
   final overwrites = <bool>[];
   final bitrates = <int?>[];
+  final filterGraphs = <String?>[];
   int _active = 0;
   int maxConcurrent = 0;
 
@@ -291,6 +334,7 @@ class _FakeBatchEngine implements AudioEngineService {
     AudioMetadataTags? overrideTags,
     bool overwrite = false,
     int? bitrateKbps,
+    String? audioFilterGraph,
   }) async {
     _active++;
     if (_active > maxConcurrent) maxConcurrent = _active;
@@ -303,6 +347,7 @@ class _FakeBatchEngine implements AudioEngineService {
       convertedOutputs.add(outputPath);
       overwrites.add(overwrite);
       bitrates.add(bitrateKbps);
+      filterGraphs.add(audioFilterGraph);
     } finally {
       _active--;
     }

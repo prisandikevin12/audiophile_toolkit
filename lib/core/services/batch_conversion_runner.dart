@@ -78,6 +78,7 @@ class BatchConversionRunner {
     required AudioOutputFormat format,
     ExistingFilePolicy existingPolicy = ExistingFilePolicy.skip,
     int? bitrateKbps,
+    String? audioFilterGraph,
     BatchCancelToken? cancelToken,
     void Function(List<ConversionQueueItem> snapshot)? onUpdate,
   }) async {
@@ -133,6 +134,7 @@ class BatchConversionRunner {
           format: format,
           overwrite: false,
           bitrateKbps: bitrateKbps,
+          audioFilterGraph: audioFilterGraph,
         );
         claimedOutputs.add(_normalizePath(targetPath));
         working[i] = working[i].copyWith(
