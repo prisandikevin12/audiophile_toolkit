@@ -33,9 +33,10 @@ abstract class SoloudBackend {
 }
 
 class LiveSoloudBackend implements SoloudBackend {
-  LiveSoloudBackend([SoLoud? instance]) : _soloud = instance ?? SoLoud.instance;
+  LiveSoloudBackend([SoLoud? instance]) : _override = instance;
 
-  final SoLoud _soloud;
+  final SoLoud? _override;
+  SoLoud get _soloud => _override ?? SoLoud.instance;
 
   @override
   bool get isInitialized => _soloud.isInitialized;
@@ -319,7 +320,13 @@ class SoloudAbxAudioPlayer implements AbxAudioPlayer {
     _sourceA = null;
     _sourceB = null;
 
-    if (_backend.isInitialized) {
+    final hasResources =
+        handleA != null ||
+        handleB != null ||
+        group != null ||
+        sourceA != null ||
+        sourceB != null;
+    if (hasResources && _backend.isInitialized) {
       // Stop individual voices before destroying the group to avoid waiting on
       // voice-ended completers for the virtual group handle.
       if (handleA != null) {

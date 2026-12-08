@@ -1,54 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/models/audio_file_info.dart';
 import 'core/services/audio_engine_service.dart';
 import 'core/services/output_file_service.dart';
-import 'core/services/desktop_audio_engine_service.dart';
 import 'core/theme/studio_theme.dart';
+import 'features/abx/abx_providers.dart';
+import 'features/abx/abx_screen.dart';
 import 'features/converter/converter_screen.dart';
 import 'features/inspector/inspector_screen.dart';
 
 void main() {
-  runApp(const AudiophileToolkitApp());
+  runApp(const ProviderScope(child: AudiophileToolkitApp()));
 }
 
 class AudiophileToolkitApp extends StatelessWidget {
-  const AudiophileToolkitApp({
-    super.key,
-    this.engine,
-    this.outputFiles = const OutputFileService(),
-  });
+  const AudiophileToolkitApp({super.key, this.engine, this.outputFiles});
 
   final AudioEngineService? engine;
-  final OutputFileService outputFiles;
+  final OutputFileService? outputFiles;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final overrides = <Override>[
+      if (engine != null) audioEngineProvider.overrideWithValue(engine!),
+      if (outputFiles != null)
+        outputFileServiceProvider.overrideWithValue(outputFiles!),
+    ];
+    final hasScope =
+        context.findAncestorWidgetOfExactType<ProviderScope>() != null ||
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null;
+
+    final app = MaterialApp(
       title: 'Audiophile Toolkit',
       debugShowCheckedModeBanner: false,
       theme: buildStudioTheme(),
-      home: HomeShell(engine: engine, outputFiles: outputFiles),
+      home: const HomeShell(),
     );
+
+    if (!hasScope || overrides.isNotEmpty) {
+      return ProviderScope(overrides: overrides, child: app);
+    }
+    return app;
   }
 }
 
-class HomeShell extends StatefulWidget {
-  const HomeShell({
-    super.key,
-    this.engine,
-    this.outputFiles = const OutputFileService(),
-  });
-
-  final AudioEngineService? engine;
-  final OutputFileService outputFiles;
+class HomeShell extends ConsumerStatefulWidget {
+  const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
-  late final _engine = widget.engine ?? DesktopAudioEngineService();
   AudioFileInfo? _converterSource;
   int _converterSourceToken = 0;
 
@@ -62,18 +67,22 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final engine = ref.watch(audioEngineProvider);
+    final outputFiles = ref.watch(outputFileServiceProvider);
+
     final screens = [
       InspectorScreen(
-        engine: _engine,
-        outputFiles: widget.outputFiles,
+        engine: engine,
+        outputFiles: outputFiles,
         onOpenInConverter: _openInConverter,
       ),
       ConverterScreen(
-        engine: _engine,
-        outputFiles: widget.outputFiles,
+        engine: engine,
+        outputFiles: outputFiles,
         externalSource: _converterSource,
         externalSourceToken: _converterSourceToken,
       ),
+      AbxScreen(isActiveTab: _index == 2),
     ];
 
     return Scaffold(
@@ -87,7 +96,7 @@ class _HomeShellState extends State<HomeShell> {
             leading: Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 16),
               child: Tooltip(
-                message: 'Audiophile Toolkit v0.1',
+                message: 'Audiophile Toolkit v0.2',
                 child: Container(
                   width: 38,
                   height: 38,
@@ -116,6 +125,11 @@ class _HomeShellState extends State<HomeShell> {
                 icon: Icon(Icons.swap_horiz),
                 selectedIcon: Icon(Icons.swap_horiz),
                 label: Text('Converter'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.headphones),
+                selectedIcon: Icon(Icons.headphones),
+                label: Text('ABX Test'),
               ),
             ],
           ),
