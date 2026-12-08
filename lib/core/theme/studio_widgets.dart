@@ -34,9 +34,9 @@ class StudioStatusPill extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: foreground,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -61,9 +61,9 @@ class StudioMetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontSize: 15,
-          color: StudioColors.textPrimary,
-        );
+      fontSize: 15,
+      color: StudioColors.textPrimary,
+    );
     final tile = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -77,10 +77,7 @@ class StudioMetricTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 2),
           Text(
             value,
@@ -192,9 +189,9 @@ class StudioWarningBanner extends StatelessWidget {
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: StudioColors.amberBannerText,
-                    height: 1.4,
-                  ),
+                color: StudioColors.amberBannerText,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -233,9 +230,9 @@ class StudioErrorBanner extends StatelessWidget {
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: StudioColors.coralRed,
-                    height: 1.4,
-                  ),
+                color: StudioColors.coralRed,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -265,10 +262,7 @@ class StudioSectionHeader extends StatelessWidget {
           const SizedBox(width: 8),
         ],
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
         if (trailing != null) trailing!,
       ],

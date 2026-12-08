@@ -15,10 +15,7 @@ class BatchCancelToken {
 }
 
 class BatchConversionSummary {
-  const BatchConversionSummary({
-    required this.items,
-    required this.cancelled,
-  });
+  const BatchConversionSummary({required this.items, required this.cancelled});
 
   final List<ConversionQueueItem> items;
   final bool cancelled;
@@ -51,15 +48,17 @@ class BatchConversionRunner {
     Iterable<String> incomingPaths,
   ) {
     final result = List<ConversionQueueItem>.from(current);
-    final seen =
-        current.map((item) => _normalizePath(item.sourcePath)).toList();
+    final seen = current
+        .map((item) => _normalizePath(item.sourcePath))
+        .toList();
 
     for (final rawPath in incomingPaths) {
       final trimmed = rawPath.trim();
       if (trimmed.isEmpty) continue;
       final normalized = _normalizePath(trimmed);
-      final alreadyPresent =
-          seen.any((existing) => p.equals(existing, normalized));
+      final alreadyPresent = seen.any(
+        (existing) => p.equals(existing, normalized),
+      );
       if (alreadyPresent) continue;
       seen.add(normalized);
       result.add(ConversionQueueItem(sourcePath: trimmed));
@@ -160,7 +159,7 @@ class BatchConversionRunner {
   }
 
   Future<({String? candidatePath, String? skipReason, bool renamed})>
-      _resolveDestination({
+  _resolveDestination({
     required String sourcePath,
     required String outputDirectory,
     required AudioOutputFormat format,
@@ -169,8 +168,9 @@ class BatchConversionRunner {
   }) async {
     final baseName = p.basenameWithoutExtension(sourcePath);
     final ext = format.extension;
-    final initialPath =
-        _normalizePath(p.join(outputDirectory, '$baseName.$ext'));
+    final initialPath = _normalizePath(
+      p.join(outputDirectory, '$baseName.$ext'),
+    );
 
     bool isClaimed(String path) =>
         claimedOutputs.any((claimed) => p.equals(claimed, path));
@@ -184,7 +184,8 @@ class BatchConversionRunner {
       );
     }
 
-    final initialCollision = sameAsSource ||
+    final initialCollision =
+        sameAsSource ||
         isClaimed(initialPath) ||
         await outputFiles.exists(initialPath);
     if (!initialCollision) {
@@ -200,8 +201,9 @@ class BatchConversionRunner {
     }
 
     for (var suffix = 1; suffix <= _maxRenameAttempts; suffix++) {
-      final candidate =
-          _normalizePath(p.join(outputDirectory, '$baseName ($suffix).$ext'));
+      final candidate = _normalizePath(
+        p.join(outputDirectory, '$baseName ($suffix).$ext'),
+      );
       if (isClaimed(candidate)) continue;
       if (await outputFiles.isSameFile(sourcePath, candidate)) continue;
       if (await outputFiles.exists(candidate)) continue;

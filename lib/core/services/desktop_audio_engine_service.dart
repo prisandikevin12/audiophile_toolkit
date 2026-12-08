@@ -7,12 +7,13 @@ import 'cutoff_analyzer.dart';
 import '../models/audio_file_info.dart';
 import 'audio_engine_service.dart';
 
-typedef ProcessRunner = Future<ProcessResult> Function(
-  String executable,
-  List<String> arguments, {
-  Encoding? stdoutEncoding,
-  Encoding? stderrEncoding,
-});
+typedef ProcessRunner =
+    Future<ProcessResult> Function(
+      String executable,
+      List<String> arguments, {
+      Encoding? stdoutEncoding,
+      Encoding? stderrEncoding,
+    });
 
 class MissingAudioBinaryException implements Exception {
   const MissingAudioBinaryException(this.binaryName);
@@ -65,31 +66,39 @@ class DesktopAudioEngineService implements AudioEngineService {
   }
 
   @override
-  Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
-      {void Function(double)? onProgress}) async {
+  Future<CutoffEstimate> estimateCutoff(
+    AudioFileInfo info, {
+    void Function(double)? onProgress,
+  }) async {
     final starts = CutoffAnalyzer.sectionStarts(info.durationMs);
     if (starts.isEmpty) {
       return const CutoffEstimate(
-          reason:
-              'Audio terlalu pendek (minimal 8 detik) atau durasi tidak diketahui.');
+        reason:
+            'Audio terlalu pendek (minimal 8 detik) atau durasi tidak diketahui.',
+      );
     }
     final rate = info.sampleRateHz;
     final channels = info.channels;
     if (rate < 8000 || rate > 192000 || channels < 1 || channels > 8) {
       return const CutoffEstimate(
-          reason:
-              'Sample rate atau jumlah channel belum didukung untuk analisis cutoff.');
+        reason:
+            'Sample rate atau jumlah channel belum didukung untuk analisis cutoff.',
+      );
     }
     final sections = <CutoffSection>[];
     onProgress?.call(0);
     try {
       for (final start in starts) {
-        final result = await _exec(ffmpegBinary,
-            FfmpegCommandBuilder.buildPcmSampleArgs(info.path, start),
-            stdoutEncoding: null, stderrEncoding: utf8);
+        final result = await _exec(
+          ffmpegBinary,
+          FfmpegCommandBuilder.buildPcmSampleArgs(info.path, start),
+          stdoutEncoding: null,
+          stderrEncoding: utf8,
+        );
         if (result.exitCode != 0) {
           return CutoffEstimate(
-              reason: 'FFmpeg gagal membaca sampel PCM: ${result.stderr}');
+            reason: 'FFmpeg gagal membaca sampel PCM: ${result.stderr}',
+          );
         }
         final bytes = Uint8List.fromList(result.stdout as List<int>);
         sections.add(await _analyzePcm(bytes, rate, channels));
@@ -100,8 +109,9 @@ class DesktopAudioEngineService implements AudioEngineService {
       return CutoffEstimate(reason: '$e');
     } on ProcessException {
       return const CutoffEstimate(
-          reason:
-              'FFmpeg tidak dapat dijalankan. Periksa instalasi dan PATH FFmpeg.');
+        reason:
+            'FFmpeg tidak dapat dijalankan. Periksa instalasi dan PATH FFmpeg.',
+      );
     }
   }
 
@@ -118,18 +128,19 @@ class DesktopAudioEngineService implements AudioEngineService {
   @override
   Future<AudioFileInfo> inspectFile(String filePath) async {
     final result = await _exec(
-        ffprobeBinary,
-        [
-          '-v',
-          'quiet',
-          '-print_format',
-          'json',
-          '-show_format',
-          '-show_streams',
-          filePath,
-        ],
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8);
+      ffprobeBinary,
+      [
+        '-v',
+        'quiet',
+        '-print_format',
+        'json',
+        '-show_format',
+        '-show_streams',
+        filePath,
+      ],
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
+    );
 
     if (result.exitCode != 0) {
       throw ProcessException(

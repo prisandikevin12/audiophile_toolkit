@@ -1,9 +1,4 @@
-enum InspectionVerdict {
-  trueLossless,
-  suspectedTranscode,
-  lossy,
-  inconclusive,
-}
+enum InspectionVerdict { trueLossless, suspectedTranscode, lossy, inconclusive }
 
 enum AudioOutputFormat {
   flac(label: 'FLAC', extension: 'flac', isLossless: true),
@@ -23,22 +18,20 @@ enum AudioOutputFormat {
   final bool isLossless;
 
   List<int> get supportedBitratesKbps => switch (this) {
-        AudioOutputFormat.mp3 => const [320, 256, 192, 128],
-        AudioOutputFormat.opus => const [256, 192, 128, 96],
-        AudioOutputFormat.flac ||
-        AudioOutputFormat.wav ||
-        AudioOutputFormat.alac =>
-          const [],
-      };
+    AudioOutputFormat.mp3 => const [320, 256, 192, 128],
+    AudioOutputFormat.opus => const [256, 192, 128, 96],
+    AudioOutputFormat.flac ||
+    AudioOutputFormat.wav ||
+    AudioOutputFormat.alac => const [],
+  };
 
   int? get defaultBitrateKbps => switch (this) {
-        AudioOutputFormat.mp3 => 320,
-        AudioOutputFormat.opus => 192,
-        AudioOutputFormat.flac ||
-        AudioOutputFormat.wav ||
-        AudioOutputFormat.alac =>
-          null,
-      };
+    AudioOutputFormat.mp3 => 320,
+    AudioOutputFormat.opus => 192,
+    AudioOutputFormat.flac ||
+    AudioOutputFormat.wav ||
+    AudioOutputFormat.alac => null,
+  };
 }
 
 class AudioMetadataTags {

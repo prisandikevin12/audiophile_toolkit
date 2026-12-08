@@ -128,8 +128,9 @@ ThemeData buildStudioTheme() {
         side: BorderSide(color: StudioColors.accent.withValues(alpha: 0.45)),
       ),
       selectedIconTheme: const IconThemeData(color: StudioColors.accent),
-      unselectedIconTheme:
-          const IconThemeData(color: StudioColors.textSecondary),
+      unselectedIconTheme: const IconThemeData(
+        color: StudioColors.textSecondary,
+      ),
       selectedLabelTextStyle: const TextStyle(
         color: StudioColors.textPrimary,
         fontSize: 12,

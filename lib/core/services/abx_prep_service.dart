@@ -84,8 +84,8 @@ class AbxLoudnessMatcher {
       throw ArgumentError('Statistik loudness harus bernilai hingga (finite).');
     }
 
-    final initialDeltaLu =
-        (statsA.integratedLufs - statsB.integratedLufs).abs();
+    final initialDeltaLu = (statsA.integratedLufs - statsB.integratedLufs)
+        .abs();
     final targetLufs = min(statsA.integratedLufs, statsB.integratedLufs);
 
     var gainA = targetLufs - statsA.integratedLufs;
@@ -135,9 +135,13 @@ class FfmpegAbxCommandBuilder {
     required int startMs,
     required int durationMs,
   }) {
-    final (startSample, _, endSample) =
-        _sampleWindow(targetSampleRateHz, startMs, durationMs);
-    final filter = 'aresample=$targetSampleRateHz,'
+    final (startSample, _, endSample) = _sampleWindow(
+      targetSampleRateHz,
+      startMs,
+      durationMs,
+    );
+    final filter =
+        'aresample=$targetSampleRateHz,'
         'aformat=channel_layouts=stereo,'
         'atrim=start_sample=$startSample:end_sample=$endSample,'
         'asetpts=PTS-STARTPTS,'
@@ -172,8 +176,11 @@ class FfmpegAbxCommandBuilder {
     required int durationMs,
     double gainDb = 0.0,
   }) {
-    final (startSample, sampleCount, endSample) =
-        _sampleWindow(targetSampleRateHz, startMs, durationMs);
+    final (startSample, sampleCount, endSample) = _sampleWindow(
+      targetSampleRateHz,
+      startMs,
+      durationMs,
+    );
     final filters = <String>[
       'aresample=$targetSampleRateHz',
       'aformat=channel_layouts=stereo',
@@ -219,10 +226,10 @@ class AbxPrepService {
     this.ffmpegBinary = 'ffmpeg',
     ProcessRunner? runProcess,
     Directory? tempRoot,
-  })  : _engine = engine,
-        _outputFiles = outputFiles,
-        _runProcess = runProcess ?? Process.run,
-        _tempRoot = tempRoot;
+  }) : _engine = engine,
+       _outputFiles = outputFiles,
+       _runProcess = runProcess ?? Process.run,
+       _tempRoot = tempRoot;
 
   final AudioEngineService _engine;
   final OutputFileService _outputFiles;
@@ -281,7 +288,8 @@ class AbxPrepService {
           }
           if (await _outputFiles.isSameFile(config.sourceAPath, rawBPath)) {
             throw const AbxPrepException(
-                'File A dan File B menunjuk ke file yang sama.');
+              'File A dan File B menunjuk ke file yang sama.',
+            );
           }
           actualBPath = rawBPath;
           infoB = await _engine.inspectFile(actualBPath);
@@ -289,7 +297,8 @@ class AbxPrepService {
           final preset = config.quickComparePreset;
           if (preset == null || !preset.isSupported) {
             throw const AbxPrepException(
-                'Preset pembanding Uji Cepat tidak valid.');
+              'Preset pembanding Uji Cepat tidak valid.',
+            );
           }
           if (!infoA.isLosslessCodec) {
             warnings.add(
@@ -298,8 +307,10 @@ class AbxPrepService {
             );
           }
           onProgress?.call('Membuat pembanding ${preset.label}...', 0.25);
-          actualBPath =
-              p.join(sessionDir.path, 'quick_b.${preset.format.extension}');
+          actualBPath = p.join(
+            sessionDir.path,
+            'quick_b.${preset.format.extension}',
+          );
           final encodeArgs = FfmpegCommandBuilder.buildConvertArgs(
             inputPath: config.sourceAPath,
             outputPath: actualBPath,
@@ -352,9 +363,9 @@ class AbxPrepService {
 
       final targetSampleRateHz =
           FfmpegAbxCommandBuilder.computeTargetSampleRate(
-        infoA.sampleRateHz,
-        infoB.sampleRateHz,
-      );
+            infoA.sampleRateHz,
+            infoB.sampleRateHz,
+          );
 
       var gainADb = 0.0;
       var gainBDb = 0.0;

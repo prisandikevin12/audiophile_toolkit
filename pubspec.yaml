@@ -4,13 +4,14 @@ publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.11.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.5.1
   file_picker: ^8.1.2
+  flutter_soloud: ^5.5.0
   path: ^1.9.0
 
 dev_dependencies:
@@ -20,3 +21,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
+      enable_vst3: false

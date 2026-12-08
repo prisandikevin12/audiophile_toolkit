@@ -16,8 +16,11 @@ Uint8List signal(int cutoff, {int rate = 48000, int channels = 1}) {
   final bytes = ByteData(rate * 2 * channels * 4);
   for (var i = 0; i < rate * 2; i++) {
     for (var ch = 0; ch < channels; ch++) {
-      bytes.setFloat32((i * channels + ch) * 4,
-          block[i % size] * (ch == 0 ? 1 : -1), Endian.little);
+      bytes.setFloat32(
+        (i * channels + ch) * 4,
+        block[i % size] * (ch == 0 ? 1 : -1),
+        Endian.little,
+      );
     }
   }
   return bytes.buffer.asUint8List();

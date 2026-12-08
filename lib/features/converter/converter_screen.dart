@@ -181,15 +181,19 @@ class _ConverterScreenState extends State<ConverterScreen> {
       if (!mounted || selectedPath == null || selectedPath.trim().isEmpty) {
         return;
       }
-      final outPath = p.normalize(p.absolute(
-        p.extension(selectedPath).toLowerCase() == '.${format.extension}'
-            ? selectedPath
-            : '$selectedPath.${format.extension}',
-      ));
+      final outPath = p.normalize(
+        p.absolute(
+          p.extension(selectedPath).toLowerCase() == '.${format.extension}'
+              ? selectedPath
+              : '$selectedPath.${format.extension}',
+        ),
+      );
       if (await widget.outputFiles.isSameFile(src.path, outPath)) {
         if (mounted) {
-          setState(() => _statusMessage =
-              'Pilih nama atau lokasi lain agar file sumber tetap aman.');
+          setState(
+            () => _statusMessage =
+                'Pilih nama atau lokasi lain agar file sumber tetap aman.',
+          );
         }
         return;
       }
@@ -201,14 +205,17 @@ class _ConverterScreenState extends State<ConverterScreen> {
           builder: (context) => AlertDialog(
             title: const Text('Ganti file yang sudah ada?'),
             content: Text(
-                'File ini sudah ada:\n$outPath\n\nMengganti file akan menghapus isi sebelumnya.'),
+              'File ini sudah ada:\n$outPath\n\nMengganti file akan menghapus isi sebelumnya.',
+            ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Batal')),
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
               TextButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Ganti File')),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Ganti File'),
+              ),
             ],
           ),
         );
@@ -268,17 +275,23 @@ class _ConverterScreenState extends State<ConverterScreen> {
     );
     if (picked == null || !mounted) return;
 
-    final incomingPaths =
-        picked.files.map((f) => f.path).whereType<String>().toList();
+    final incomingPaths = picked.files
+        .map((f) => f.path)
+        .whereType<String>()
+        .toList();
     if (incomingPaths.isEmpty) return;
 
     final previousCount = _batchItems.length;
-    final merged =
-        BatchConversionRunner.appendUniquePaths(_batchItems, incomingPaths);
+    final merged = BatchConversionRunner.appendUniquePaths(
+      _batchItems,
+      incomingPaths,
+    );
     if (merged.length == previousCount) return;
 
-    final newlyAddedPaths =
-        merged.skip(previousCount).map((item) => item.sourcePath).toList();
+    final newlyAddedPaths = merged
+        .skip(previousCount)
+        .map((item) => item.sourcePath)
+        .toList();
 
     setState(() {
       _batchItems = merged;
@@ -328,8 +341,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
   void _removeBatchItem(String sourcePath) {
     if (_batchRunning) return;
     setState(() {
-      _batchItems =
-          _batchItems.where((item) => item.sourcePath != sourcePath).toList();
+      _batchItems = _batchItems
+          .where((item) => item.sourcePath != sourcePath)
+          .toList();
     });
   }
 
@@ -342,7 +356,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
   }
 
   List<ConversionQueueItem> _resetQueueItemsToPending(
-      List<ConversionQueueItem> items) {
+    List<ConversionQueueItem> items,
+  ) {
     return [
       for (final item in items)
         item.copyWith(
@@ -481,10 +496,12 @@ class _ConverterScreenState extends State<ConverterScreen> {
   }
 
   Widget _buildSingleFileView(BuildContext context) {
-    final showUpscaleWarning = _sourceInfo != null &&
+    final showUpscaleWarning =
+        _sourceInfo != null &&
         !_sourceInfo!.isLosslessCodec &&
         _targetFormat.isLossless;
-    final isErrorStatus = _statusMessage != null &&
+    final isErrorStatus =
+        _statusMessage != null &&
         (_statusMessage!.startsWith('Gagal') ||
             _statusMessage!.contains('file sumber tetap aman'));
 
@@ -541,8 +558,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       StudioStatusPill(
-                        label:
-                            _sourceInfo!.isLosslessCodec ? 'Lossless' : 'Lossy',
+                        label: _sourceInfo!.isLosslessCodec
+                            ? 'Lossless'
+                            : 'Lossy',
                         foreground: _sourceInfo!.isLosslessCodec
                             ? StudioColors.emerald
                             : StudioColors.amber,
@@ -564,11 +582,15 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       labelText: 'Format Output',
                     ),
                     items: AudioOutputFormat.values
-                        .map((f) => DropdownMenuItem(
-                              value: f,
-                              child: Text(f.label,
-                                  overflow: TextOverflow.ellipsis),
-                            ))
+                        .map(
+                          (f) => DropdownMenuItem(
+                            value: f,
+                            child: Text(
+                              f.label,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: _busy
                         ? null
@@ -585,21 +607,24 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
                       key: ValueKey('single_bitrate_${_targetFormat.name}'),
-                      initialValue: _targetBitrateKbps ??
+                      initialValue:
+                          _targetBitrateKbps ??
                           _targetFormat.defaultBitrateKbps,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Bitrate / Kualitas',
                       ),
                       items: _targetFormat.supportedBitratesKbps
-                          .map((kbps) => DropdownMenuItem(
-                                value: kbps,
-                                child: Text(
-                                  '$kbps kbps',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: tabularTextStyle(null),
-                                ),
-                              ))
+                          .map(
+                            (kbps) => DropdownMenuItem(
+                              value: kbps,
+                              child: Text(
+                                '$kbps kbps',
+                                overflow: TextOverflow.ellipsis,
+                                style: tabularTextStyle(null),
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: _busy
                           ? null
@@ -654,8 +679,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   TextField(
                     enabled: !_busy,
                     controller: _albumArtistCtrl,
-                    decoration:
-                        const InputDecoration(labelText: 'Album Artist'),
+                    decoration: const InputDecoration(
+                      labelText: 'Album Artist',
+                    ),
                   ),
                   const SizedBox(height: 10),
                   LayoutBuilder(
@@ -668,8 +694,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       final yearField = TextField(
                         enabled: !_busy,
                         controller: _yearCtrl,
-                        decoration:
-                            const InputDecoration(labelText: 'Year / Date'),
+                        decoration: const InputDecoration(
+                          labelText: 'Year / Date',
+                        ),
                       );
                       if (constraints.maxWidth < 360) {
                         return Column(
@@ -752,8 +779,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     child: Text(
                       _statusMessage!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: StudioColors.textPrimary,
-                          ),
+                        color: StudioColors.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -766,8 +793,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
 
   Widget _buildBatchQueueView(BuildContext context) {
     final total = _batchItems.length;
-    final doneCount =
-        _batchItems.where((item) => item.status == BatchItemStatus.done).length;
+    final doneCount = _batchItems
+        .where((item) => item.status == BatchItemStatus.done)
+        .length;
     final skippedCount = _batchItems
         .where((item) => item.status == BatchItemStatus.skipped)
         .length;
@@ -775,8 +803,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
         .where((item) => item.status == BatchItemStatus.failed)
         .length;
     final processedCount = doneCount + skippedCount + failedCount;
-    final hasPending =
-        _batchItems.any((item) => item.status == BatchItemStatus.pending);
+    final hasPending = _batchItems.any(
+      (item) => item.status == BatchItemStatus.pending,
+    );
     final lossyCount = _batchItems.where((item) => item.isLossy).length;
     final showBatchUpscaleWarning = _batchFormat.isLossless && lossyCount > 0;
 
@@ -837,12 +866,12 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       Expanded(
                         child: Text(
                           'Folder Output: ${_batchOutputDir ?? 'Belum dipilih'}',
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: _batchOutputDir != null
-                                        ? StudioColors.textPrimary
-                                        : StudioColors.textSecondary,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: _batchOutputDir != null
+                                    ? StudioColors.textPrimary
+                                    : StudioColors.textSecondary,
+                              ),
                         ),
                       ),
                     ],
@@ -857,11 +886,12 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     labelText: 'Format Output Batch',
                   ),
                   items: AudioOutputFormat.values
-                      .map((f) => DropdownMenuItem(
-                            value: f,
-                            child:
-                                Text(f.label, overflow: TextOverflow.ellipsis),
-                          ))
+                      .map(
+                        (f) => DropdownMenuItem(
+                          value: f,
+                          child: Text(f.label, overflow: TextOverflow.ellipsis),
+                        ),
+                      )
                       .toList(),
                   onChanged: _batchRunning
                       ? null
@@ -871,8 +901,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                             _batchFormat = val;
                             _batchBitrateKbps = val.defaultBitrateKbps;
                             _batchCancelled = false;
-                            _batchItems =
-                                _resetQueueItemsToPending(_batchItems);
+                            _batchItems = _resetQueueItemsToPending(
+                              _batchItems,
+                            );
                           });
                         },
                 ),
@@ -887,14 +918,16 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       labelText: 'Bitrate / Kualitas Batch',
                     ),
                     items: _batchFormat.supportedBitratesKbps
-                        .map((kbps) => DropdownMenuItem(
-                              value: kbps,
-                              child: Text(
-                                '$kbps kbps',
-                                overflow: TextOverflow.ellipsis,
-                                style: tabularTextStyle(null),
-                              ),
-                            ))
+                        .map(
+                          (kbps) => DropdownMenuItem(
+                            value: kbps,
+                            child: Text(
+                              '$kbps kbps',
+                              overflow: TextOverflow.ellipsis,
+                              style: tabularTextStyle(null),
+                            ),
+                          ),
+                        )
                         .toList(),
                     onChanged: _batchRunning
                         ? null
@@ -903,8 +936,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                             setState(() {
                               _batchBitrateKbps = val;
                               _batchCancelled = false;
-                              _batchItems =
-                                  _resetQueueItemsToPending(_batchItems);
+                              _batchItems = _resetQueueItemsToPending(
+                                _batchItems,
+                              );
                             });
                           },
                   ),
@@ -928,8 +962,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                               setState(() {
                                 _existingPolicy = ExistingFilePolicy.skip;
                                 _batchCancelled = false;
-                                _batchItems =
-                                    _resetQueueItemsToPending(_batchItems);
+                                _batchItems = _resetQueueItemsToPending(
+                                  _batchItems,
+                                );
                               });
                             },
                     ),
@@ -943,8 +978,9 @@ class _ConverterScreenState extends State<ConverterScreen> {
                               setState(() {
                                 _existingPolicy = ExistingFilePolicy.autoRename;
                                 _batchCancelled = false;
-                                _batchItems =
-                                    _resetQueueItemsToPending(_batchItems);
+                                _batchItems = _resetQueueItemsToPending(
+                                  _batchItems,
+                                );
                               });
                             },
                     ),
@@ -972,7 +1008,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
-                      value: (_probingBatch &&
+                      value:
+                          (_probingBatch &&
                               !_batchRunning &&
                               processedCount == 0)
                           ? null
@@ -986,8 +1023,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     '${_batchCancelled ? ' • Dibatalkan' : ''}',
                     style: tabularTextStyle(
                       Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: StudioColors.textPrimary,
-                          ),
+                        color: StudioColors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -996,7 +1033,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     runSpacing: 8,
                     children: [
                       FilledButton.icon(
-                        onPressed: (!_batchRunning &&
+                        onPressed:
+                            (!_batchRunning &&
                                 _batchOutputDir != null &&
                                 hasPending)
                             ? _startBatch
@@ -1009,7 +1047,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                           onPressed: _cancellingBatch ? null : _cancelBatch,
                           icon: const Icon(Icons.stop, size: 18),
                           label: Text(
-                              _cancellingBatch ? 'Membatalkan…' : 'Batalkan'),
+                            _cancellingBatch ? 'Membatalkan…' : 'Batalkan',
+                          ),
                         ),
                       if (_batchOutputDir != null && doneCount > 0)
                         TextButton.icon(
@@ -1078,35 +1117,35 @@ class _BatchQueueItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (statusLabel, statusFg, statusBg, statusIcon) = switch (item.status) {
       BatchItemStatus.pending => (
-          'Pending',
-          StudioColors.textSecondary,
-          StudioColors.neutralPillBg,
-          Icons.schedule,
-        ),
+        'Pending',
+        StudioColors.textSecondary,
+        StudioColors.neutralPillBg,
+        Icons.schedule,
+      ),
       BatchItemStatus.converting => (
-          'Converting',
-          StudioColors.sky,
-          StudioColors.skyBg,
-          Icons.sync,
-        ),
+        'Converting',
+        StudioColors.sky,
+        StudioColors.skyBg,
+        Icons.sync,
+      ),
       BatchItemStatus.done => (
-          'Done',
-          StudioColors.emerald,
-          StudioColors.emeraldBg,
-          Icons.check_circle_outline,
-        ),
+        'Done',
+        StudioColors.emerald,
+        StudioColors.emeraldBg,
+        Icons.check_circle_outline,
+      ),
       BatchItemStatus.skipped => (
-          'Skipped',
-          StudioColors.amber,
-          StudioColors.amberBg,
-          Icons.skip_next,
-        ),
+        'Skipped',
+        StudioColors.amber,
+        StudioColors.amberBg,
+        Icons.skip_next,
+      ),
       BatchItemStatus.failed => (
-          'Failed',
-          StudioColors.coralRed,
-          StudioColors.coralRedBg,
-          Icons.error_outline,
-        ),
+        'Failed',
+        StudioColors.coralRed,
+        StudioColors.coralRedBg,
+        Icons.error_outline,
+      ),
     };
 
     return Card(
@@ -1167,10 +1206,10 @@ class _BatchQueueItemCard extends StatelessWidget {
               Text(
                 item.message!,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: item.status == BatchItemStatus.failed
-                          ? StudioColors.coralRed
-                          : StudioColors.textSecondary,
-                    ),
+                  color: item.status == BatchItemStatus.failed
+                      ? StudioColors.coralRed
+                      : StudioColors.textSecondary,
+                ),
               ),
             ],
           ],

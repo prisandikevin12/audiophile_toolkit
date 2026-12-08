@@ -13,14 +13,16 @@ void main() {
       expect(formatDuration(3661000), '1:01:01');
     });
 
-    test('formatBitrate formats kbps and handles missing/non-positive values',
-        () {
-      expect(formatBitrate(null), '-');
-      expect(formatBitrate(0), '-');
-      expect(formatBitrate(-100), '-');
-      expect(formatBitrate(320000), '320 kbps');
-      expect(formatBitrate(2850400), '2850 kbps');
-    });
+    test(
+      'formatBitrate formats kbps and handles missing/non-positive values',
+      () {
+        expect(formatBitrate(null), '-');
+        expect(formatBitrate(0), '-');
+        expect(formatBitrate(-100), '-');
+        expect(formatBitrate(320000), '320 kbps');
+        expect(formatBitrate(2850400), '2850 kbps');
+      },
+    );
 
     test('formatFileSize formats B, KB, MB, GB and missing values', () {
       expect(formatFileSize(null), '-');
@@ -41,11 +43,7 @@ void main() {
         fileSizeBytes: 5242880,
         channels: 2,
         durationMs: 245500,
-        tags: AudioMetadataTags(
-          title: '花になって',
-          artist: '緑黄色社会',
-          year: '2023',
-        ),
+        tags: AudioMetadataTags(title: '花になって', artist: '緑黄色社会', year: '2023'),
       );
       const cutoff = CutoffEstimate(
         estimatedCutoffHz: 16750,
@@ -59,12 +57,14 @@ void main() {
       expect(
         report,
         contains(
-            'Kualitas: 96 kHz / 24-bit / 2850 kbps / Stereo / 04:05 (5.00 MB)'),
+          'Kualitas: 96 kHz / 24-bit / 2850 kbps / Stereo / 04:05 (5.00 MB)',
+        ),
       );
       expect(
         report,
         contains(
-            'Analisis Spektrum: Perkiraan batas frekuensi di sekitar 16750 Hz.'),
+          'Analisis Spektrum: Perkiraan batas frekuensi di sekitar 16750 Hz.',
+        ),
       );
       expect(report, contains('Detail Teknis'));
       expect(report, contains('Codec: FLAC (Codec lossless)'));
@@ -88,8 +88,9 @@ void main() {
       );
       final untaggedReport = formatInspectionSummary(
         untagged,
-        cutoff:
-            const CutoffEstimate(reason: 'Tidak ditemukan batas potong tajam.'),
+        cutoff: const CutoffEstimate(
+          reason: 'Tidak ditemukan batas potong tajam.',
+        ),
       );
       expect(untaggedReport, contains('Kualitas: 44.1 kHz / Stereo / 00:10'));
       expect(

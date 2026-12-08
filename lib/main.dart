@@ -12,8 +12,11 @@ void main() {
 }
 
 class AudiophileToolkitApp extends StatelessWidget {
-  const AudiophileToolkitApp(
-      {super.key, this.engine, this.outputFiles = const OutputFileService()});
+  const AudiophileToolkitApp({
+    super.key,
+    this.engine,
+    this.outputFiles = const OutputFileService(),
+  });
 
   final AudioEngineService? engine;
   final OutputFileService outputFiles;
@@ -30,8 +33,11 @@ class AudiophileToolkitApp extends StatelessWidget {
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell(
-      {super.key, this.engine, this.outputFiles = const OutputFileService()});
+  const HomeShell({
+    super.key,
+    this.engine,
+    this.outputFiles = const OutputFileService(),
+  });
 
   final AudioEngineService? engine;
   final OutputFileService outputFiles;
@@ -114,7 +120,9 @@ class _HomeShellState extends State<HomeShell> {
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: IndexedStack(index: _index, children: screens)),
+          Expanded(
+            child: IndexedStack(index: _index, children: screens),
+          ),
         ],
       ),
     );

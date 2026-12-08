@@ -12,11 +12,11 @@ class AbxPlaybackState {
   });
 
   const AbxPlaybackState.idle()
-      : isLoaded = false,
-        isPlaying = false,
-        activeSlot = AbxSlot.a,
-        position = Duration.zero,
-        duration = Duration.zero;
+    : isLoaded = false,
+      isPlaying = false,
+      activeSlot = AbxSlot.a,
+      position = Duration.zero,
+      duration = Duration.zero;
 
   final bool isLoaded;
   final bool isPlaying;

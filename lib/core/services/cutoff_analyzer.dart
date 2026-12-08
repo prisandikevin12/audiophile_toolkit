@@ -22,33 +22,39 @@ class CutoffAnalyzer {
     final seconds = durationMs / 1000;
     final count = math.min(maximumSections, seconds ~/ sectionSeconds);
     return List.generate(
-        count, (i) => i * (seconds - sectionSeconds) / (count - 1));
+      count,
+      (i) => i * (seconds - sectionSeconds) / (count - 1),
+    );
   }
 
   static CutoffEstimate summarize(List<CutoffSection> sections) {
     final active = sections.where((s) => s.active).toList();
     CutoffEstimate unknown(String reason) => CutoffEstimate(
-          reason: reason,
-          activeSections: active.length,
-          sampledSections: sections.length,
-        );
+      reason: reason,
+      activeSections: active.length,
+      sampledSections: sections.length,
+    );
     if (active.length < 3) {
-      return unknown('Bagian audio yang cukup keras terlalu sedikit '
-          '(hanya ${active.length} dari ${sections.length} cuplikan; minimal 3). '
-          'Audio mungkin terlalu singkat atau banyak bagian hening.');
+      return unknown(
+        'Bagian audio yang cukup keras terlalu sedikit '
+        '(hanya ${active.length} dari ${sections.length} cuplikan; minimal 3). '
+        'Audio mungkin terlalu singkat atau banyak bagian hening.',
+      );
     }
     if (active.any((s) => s.cutoffHz == null)) {
       return unknown(
-          'Tidak ditemukan batas potong tajam di semua ${active.length} bagian lagu yang diperiksa. '
-          'Spektrum audio tampak mengalir alami hingga frekuensi atas atau hanya menurun perlahan, '
-          'sehingga titik cutoff tidak bisa disimpulkan.');
+        'Tidak ditemukan batas potong tajam di semua ${active.length} bagian lagu yang diperiksa. '
+        'Spektrum audio tampak mengalir alami hingga frekuensi atas atau hanya menurun perlahan, '
+        'sehingga titik cutoff tidak bisa disimpulkan.',
+      );
     }
     final cutoffs = active.map((s) => s.cutoffHz!).toList()..sort();
     if (cutoffs.last - cutoffs.first > consistencyHz) {
       return unknown(
-          'Batas frekuensi tinggi berubah-ubah di bagian lagu yang berbeda '
-          '(${cutoffs.first} sampai ${cutoffs.last} Hz, selisih melebihi $consistencyHz Hz), '
-          'sehingga tidak cukup konsisten untuk menyimpulkan cutoff.');
+        'Batas frekuensi tinggi berubah-ubah di bagian lagu yang berbeda '
+        '(${cutoffs.first} sampai ${cutoffs.last} Hz, selisih melebihi $consistencyHz Hz), '
+        'sehingga tidak cukup konsisten untuk menyimpulkan cutoff.',
+      );
     }
     final estimatedHz = cutoffs[cutoffs.length ~/ 2];
     return CutoffEstimate(
@@ -65,7 +71,10 @@ class CutoffAnalyzer {
   }
 
   static CutoffSection analyzeSection(
-      Uint8List pcm, int sampleRate, int channels) {
+    Uint8List pcm,
+    int sampleRate,
+    int channels,
+  ) {
     if (sampleRate < 8000 ||
         sampleRate > 192000 ||
         channels < 1 ||
@@ -84,15 +93,19 @@ class CutoffAnalyzer {
     final availableFrames = (samples - fftSize) ~/ hop + 1;
     final frameCount = math.min(32, availableFrames);
     if (frameCount < 4) return const CutoffSection(active: false);
-    final starts = List.generate(frameCount,
-        (i) => ((availableFrames - 1) * i / (frameCount - 1)).round() * hop);
+    final starts = List.generate(
+      frameCount,
+      (i) => ((availableFrames - 1) * i / (frameCount - 1)).round() * hop,
+    );
     final rms = <double>[];
     for (final start in starts) {
       var energy = 0.0;
       for (var i = 0; i < fftSize; i++) {
         for (var ch = 0; ch < channels; ch++) {
-          final value =
-              data.getFloat32(((start + i) * channels + ch) * 4, Endian.little);
+          final value = data.getFloat32(
+            ((start + i) * channels + ch) * 4,
+            Endian.little,
+          );
           if (!value.isFinite) return const CutoffSection(active: false);
           energy += value * value;
         }
@@ -102,14 +115,19 @@ class CutoffAnalyzer {
     final peakRms = rms.reduce(math.max);
     // -70 dBFS absolute gate plus a relative gate 20 dB below the loudest frame.
     final gate = math.max(0.00031623, peakRms * 0.1);
-    final activeFrames = List.generate(frameCount, (i) => i)
-        .where((i) => rms[i] >= gate)
-        .toList();
+    final activeFrames = List.generate(
+      frameCount,
+      (i) => i,
+    ).where((i) => rms[i] >= gate).toList();
     if (activeFrames.length < math.max(4, frameCount ~/ 2)) {
       return const CutoffSection(active: false);
     }
-    final window = Float64List.fromList(List.generate(
-        fftSize, (i) => 0.5 - 0.5 * math.cos(2 * math.pi * i / (fftSize - 1))));
+    final window = Float64List.fromList(
+      List.generate(
+        fftSize,
+        (i) => 0.5 - 0.5 * math.cos(2 * math.pi * i / (fftSize - 1)),
+      ),
+    );
     final edges = <int>[];
     for (final frame in activeFrames) {
       final power = Float64List(fftSize ~/ 2 + 1);
@@ -120,7 +138,9 @@ class CutoffAnalyzer {
         var mean = 0.0;
         for (var i = 0; i < fftSize; i++) {
           real[i] = data.getFloat32(
-              ((starts[frame] + i) * channels + ch) * 4, Endian.little);
+            ((starts[frame] + i) * channels + ch) * 4,
+            Endian.little,
+          );
           mean += real[i];
         }
         mean /= fftSize;
@@ -161,14 +181,15 @@ class CutoffAnalyzer {
     if (peak <= 0) return null;
     // Search above 2 kHz, leaving >= 1 kHz of observable tail below Nyquist.
     for (var edge = 8; edge + 4 < bands.length; edge++) {
-      final pre = (bands[edge - 1] +
+      final pre =
+          (bands[edge - 1] +
               bands[edge - 2] +
               bands[edge - 3] +
               bands[edge - 4]) /
           4;
       final post =
           (bands[edge] + bands[edge + 1] + bands[edge + 2] + bands[edge + 3]) /
-              4;
+          4;
       if (pre < peak * 0.001 || pre <= 0 || post > pre / 251.1886) continue;
       // Require an abrupt boundary, allowing at most one 250 Hz filter
       // transition band (-20 dB) when the preceding band stays within -10 dB.

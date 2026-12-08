@@ -10,11 +10,15 @@ void main() {
       expect(AbxStatistics.binomialPValue(9, 10), closeTo(11 / 1024, 1e-12));
       expect(AbxStatistics.binomialPValue(10, 10), closeTo(1 / 1024, 1e-12));
       expect(
-          AbxStatistics.binomialPValue(12, 16), closeTo(2517 / 65536, 1e-12));
+        AbxStatistics.binomialPValue(12, 16),
+        closeTo(2517 / 65536, 1e-12),
+      );
       expect(AbxStatistics.binomialPValue(13, 16), closeTo(697 / 65536, 1e-12));
       expect(AbxStatistics.binomialPValue(16, 16), closeTo(1 / 65536, 1e-12));
-      expect(AbxStatistics.binomialPValue(15, 20),
-          closeTo(21700 / 1048576, 1e-12));
+      expect(
+        AbxStatistics.binomialPValue(15, 20),
+        closeTo(21700 / 1048576, 1e-12),
+      );
       expect(AbxStatistics.binomialPValue(0, 10), 1.0);
     });
 
@@ -42,39 +46,43 @@ void main() {
       expect(AbxStatistics.formatPValue(0.5), '0.5000');
     });
 
-    test('maps significance tiers to conservative Indonesian interpretations',
-        () {
-      final strong = AbxStatistics.interpret(0.002);
-      expect(strong.level, AbxSignificanceLevel.strong);
-      expect(strong.headline, contains('p < 0,01'));
-      expect(strong.disclaimer, AbxStatistics.scientificDisclaimer);
+    test(
+      'maps significance tiers to conservative Indonesian interpretations',
+      () {
+        final strong = AbxStatistics.interpret(0.002);
+        expect(strong.level, AbxSignificanceLevel.strong);
+        expect(strong.headline, contains('p < 0,01'));
+        expect(strong.disclaimer, AbxStatistics.scientificDisclaimer);
 
-      final moderate = AbxStatistics.interpret(0.0384);
-      expect(moderate.level, AbxSignificanceLevel.moderate);
-      expect(moderate.headline, contains('p < 0,05'));
+        final moderate = AbxStatistics.interpret(0.0384);
+        expect(moderate.level, AbxSignificanceLevel.moderate);
+        expect(moderate.headline, contains('p < 0,05'));
 
-      final suggestive = AbxStatistics.interpret(0.075);
-      expect(suggestive.level, AbxSignificanceLevel.suggestive);
-      expect(suggestive.headline, contains('p >= 0,05'));
+        final suggestive = AbxStatistics.interpret(0.075);
+        expect(suggestive.level, AbxSignificanceLevel.suggestive);
+        expect(suggestive.headline, contains('p >= 0,05'));
 
-      final none = AbxStatistics.interpret(0.623);
-      expect(none.level, AbxSignificanceLevel.none);
-      expect(none.disclaimer, contains('tidak membuktikan'));
-    });
+        final none = AbxStatistics.interpret(0.623);
+        expect(none.level, AbxSignificanceLevel.none);
+        expect(none.disclaimer, contains('tidak membuktikan'));
+      },
+    );
 
     test('formatAbxReport builds structured Indonesian report', () {
       final result = AbxResult(
         trials: const [
           AbxTrial(
-              roundNumber: 1,
-              actualX: AbxSource.a,
-              guess: AbxSource.a,
-              playedX: true),
+            roundNumber: 1,
+            actualX: AbxSource.a,
+            guess: AbxSource.a,
+            playedX: true,
+          ),
           AbxTrial(
-              roundNumber: 2,
-              actualX: AbxSource.b,
-              guess: AbxSource.a,
-              playedX: true),
+            roundNumber: 2,
+            actualX: AbxSource.b,
+            guess: AbxSource.a,
+            playedX: true,
+          ),
         ],
         correctCount: 1,
         totalCount: 2,
@@ -123,7 +131,9 @@ void main() {
       expect(report, contains('Uji Cepat dari 1 File (MP3 128 kbps)'));
       expect(report, contains('Segmen Loop: 00:10 - 00:25'));
       expect(
-          report, contains('Loudness Matching: Aktif (selisih awal 0.60 LU'));
+        report,
+        contains('Loudness Matching: Aktif (selisih awal 0.60 LU'),
+      );
       expect(report, contains('Track A: master.flac | FLAC (Lossless)'));
       expect(report, contains('Track B: quick_b.mp3 | MP3 (Lossy)'));
       expect(report, contains('Ronde 1: X = A | Jawaban = A | Benar'));

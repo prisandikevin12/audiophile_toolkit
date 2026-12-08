@@ -4,11 +4,9 @@ import '../models/abx_models.dart';
 import 'abx_statistics.dart';
 
 class AbxSessionController {
-  AbxSessionController({
-    Random? random,
-    DateTime Function()? clock,
-  })  : _random = random ?? Random.secure(),
-        _clock = clock ?? DateTime.now;
+  AbxSessionController({Random? random, DateTime Function()? clock})
+    : _random = random ?? Random.secure(),
+      _clock = clock ?? DateTime.now;
 
   final Random _random;
   final DateTime Function() _clock;
@@ -31,14 +29,16 @@ class AbxSessionController {
 
   void markPreparing() {
     _clearInternal();
-    _emit(const AbxPublicSessionState(
-      status: AbxSessionStatus.preparing,
-      currentRound: 0,
-      totalRounds: 0,
-      hasPlayedXInCurrentRound: false,
-      completedRoundsCount: 0,
-      result: null,
-    ));
+    _emit(
+      const AbxPublicSessionState(
+        status: AbxSessionStatus.preparing,
+        currentRound: 0,
+        totalRounds: 0,
+        hasPlayedXInCurrentRound: false,
+        completedRoundsCount: 0,
+        result: null,
+      ),
+    );
   }
 
   /// Starts a blind ABX session and returns the hidden X source for Round 1
@@ -49,7 +49,10 @@ class AbxSessionController {
   }) {
     if (trialCount <= 0) {
       throw ArgumentError.value(
-          trialCount, 'trialCount', 'Jumlah ronde harus > 0.');
+        trialCount,
+        'trialCount',
+        'Jumlah ronde harus > 0.',
+      );
     }
 
     _preparedPair = preparedPair;
@@ -60,14 +63,16 @@ class AbxSessionController {
       growable: false,
     );
 
-    _emit(AbxPublicSessionState(
-      status: AbxSessionStatus.active,
-      currentRound: 1,
-      totalRounds: trialCount,
-      hasPlayedXInCurrentRound: false,
-      completedRoundsCount: 0,
-      result: null,
-    ));
+    _emit(
+      AbxPublicSessionState(
+        status: AbxSessionStatus.active,
+        currentRound: 1,
+        totalRounds: trialCount,
+        hasPlayedXInCurrentRound: false,
+        completedRoundsCount: 0,
+        result: null,
+      ),
+    );
 
     return _hiddenTargets.first;
   }
@@ -76,14 +81,16 @@ class AbxSessionController {
   void recordSlotPlayed(AbxSlot slot) {
     if (_state.status != AbxSessionStatus.active) return;
     if (slot == AbxSlot.x && !_state.hasPlayedXInCurrentRound) {
-      _emit(AbxPublicSessionState(
-        status: _state.status,
-        currentRound: _state.currentRound,
-        totalRounds: _state.totalRounds,
-        hasPlayedXInCurrentRound: true,
-        completedRoundsCount: _state.completedRoundsCount,
-        result: null,
-      ));
+      _emit(
+        AbxPublicSessionState(
+          status: _state.status,
+          currentRound: _state.currentRound,
+          totalRounds: _state.totalRounds,
+          hasPlayedXInCurrentRound: true,
+          completedRoundsCount: _state.completedRoundsCount,
+          result: null,
+        ),
+      );
     }
   }
 
@@ -95,33 +102,40 @@ class AbxSessionController {
     }
     if (!_state.hasPlayedXInCurrentRound) {
       throw StateError(
-          'Putar X minimal sekali sebelum menebak pada ronde ini.');
+        'Putar X minimal sekali sebelum menebak pada ronde ini.',
+      );
     }
 
     final roundIndex = _state.currentRound - 1;
-    _trials.add(AbxTrial(
-      roundNumber: _state.currentRound,
-      actualX: _hiddenTargets[roundIndex],
-      guess: guess,
-      playedX: true,
-    ));
+    _trials.add(
+      AbxTrial(
+        roundNumber: _state.currentRound,
+        actualX: _hiddenTargets[roundIndex],
+        guess: guess,
+        playedX: true,
+      ),
+    );
 
     if (_state.currentRound < _state.totalRounds) {
       final nextRound = _state.currentRound + 1;
-      _emit(AbxPublicSessionState(
-        status: AbxSessionStatus.active,
-        currentRound: nextRound,
-        totalRounds: _state.totalRounds,
-        hasPlayedXInCurrentRound: false,
-        completedRoundsCount: _trials.length,
-        result: null,
-      ));
+      _emit(
+        AbxPublicSessionState(
+          status: AbxSessionStatus.active,
+          currentRound: nextRound,
+          totalRounds: _state.totalRounds,
+          hasPlayedXInCurrentRound: false,
+          completedRoundsCount: _trials.length,
+          result: null,
+        ),
+      );
       return _hiddenTargets[nextRound - 1];
     }
 
     final correctCount = _trials.where((t) => t.isCorrect).length;
-    final pValue =
-        AbxStatistics.binomialPValue(correctCount, _state.totalRounds);
+    final pValue = AbxStatistics.binomialPValue(
+      correctCount,
+      _state.totalRounds,
+    );
     final interpretation = AbxStatistics.interpret(pValue);
     final result = AbxResult(
       trials: List<AbxTrial>.unmodifiable(_trials),
@@ -133,28 +147,32 @@ class AbxSessionController {
       completedAt: _clock(),
     );
 
-    _emit(AbxPublicSessionState(
-      status: AbxSessionStatus.finished,
-      currentRound: 0,
-      totalRounds: _state.totalRounds,
-      hasPlayedXInCurrentRound: false,
-      completedRoundsCount: _trials.length,
-      result: result,
-    ));
+    _emit(
+      AbxPublicSessionState(
+        status: AbxSessionStatus.finished,
+        currentRound: 0,
+        totalRounds: _state.totalRounds,
+        hasPlayedXInCurrentRound: false,
+        completedRoundsCount: _trials.length,
+        result: result,
+      ),
+    );
     return null;
   }
 
   /// Aborts the current session and discards partial scores/p-values.
   void abort() {
     _clearInternal();
-    _emit(const AbxPublicSessionState(
-      status: AbxSessionStatus.aborted,
-      currentRound: 0,
-      totalRounds: 0,
-      hasPlayedXInCurrentRound: false,
-      completedRoundsCount: 0,
-      result: null,
-    ));
+    _emit(
+      const AbxPublicSessionState(
+        status: AbxSessionStatus.aborted,
+        currentRound: 0,
+        totalRounds: 0,
+        hasPlayedXInCurrentRound: false,
+        completedRoundsCount: 0,
+        result: null,
+      ),
+    );
   }
 
   void resetToSetup() {

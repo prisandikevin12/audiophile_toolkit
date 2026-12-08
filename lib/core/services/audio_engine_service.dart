@@ -5,8 +5,10 @@ import '../models/cutoff_estimate.dart';
 abstract class AudioEngineService {
   Future<bool> isAvailable();
   Future<AudioFileInfo> inspectFile(String filePath);
-  Future<CutoffEstimate> estimateCutoff(AudioFileInfo info,
-      {void Function(double)? onProgress});
+  Future<CutoffEstimate> estimateCutoff(
+    AudioFileInfo info, {
+    void Function(double)? onProgress,
+  });
   Future<String> generateSpectrogram(String inputPath, String outputImagePath);
   Future<void> convertAudio({
     required String inputPath,
@@ -23,9 +25,9 @@ class FfprobeParser {
     final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
     final streams = (decoded['streams'] as List<dynamic>? ?? []);
     final audioStream = streams.cast<Map<String, dynamic>>().firstWhere(
-          (s) => s['codec_type'] == 'audio',
-          orElse: () => throw const FormatException('No audio stream found.'),
-        );
+      (s) => s['codec_type'] == 'audio',
+      orElse: () => throw const FormatException('No audio stream found.'),
+    );
 
     final format = decoded['format'] as Map<String, dynamic>? ?? {};
     final tagSources = [
@@ -35,9 +37,11 @@ class FfprobeParser {
 
     final sampleRate = int.tryParse('${audioStream['sample_rate'] ?? ''}') ?? 0;
     final bitDepth = int.tryParse(
-        '${audioStream['bits_per_raw_sample'] ?? audioStream['bits_per_sample'] ?? ''}');
-    final bitrate =
-        int.tryParse('${audioStream['bit_rate'] ?? format['bit_rate'] ?? ''}');
+      '${audioStream['bits_per_raw_sample'] ?? audioStream['bits_per_sample'] ?? ''}',
+    );
+    final bitrate = int.tryParse(
+      '${audioStream['bit_rate'] ?? format['bit_rate'] ?? ''}',
+    );
     final fileSizeBytes = int.tryParse('${format['size'] ?? ''}');
     final durationSec = double.tryParse('${format['duration'] ?? ''}') ?? 0.0;
 
@@ -54,8 +58,10 @@ class FfprobeParser {
         title: _readTag(tagSources, const ['title']),
         artist: _readTag(tagSources, const ['artist']),
         album: _readTag(tagSources, const ['album']),
-        albumArtist:
-            _readTag(tagSources, const ['album_artist', 'albumartist']),
+        albumArtist: _readTag(tagSources, const [
+          'album_artist',
+          'albumartist',
+        ]),
         year: _readTag(tagSources, const ['date', 'year']),
         track: _readTag(tagSources, const ['track', 'tracknumber']),
         genre: _readTag(tagSources, const ['genre']),
@@ -93,26 +99,26 @@ class FfprobeParser {
 
 class FfmpegCommandBuilder {
   static List<String> buildPcmSampleArgs(String path, double startSeconds) => [
-        '-v',
-        'error',
-        '-nostdin',
-        '-ss',
-        startSeconds.toStringAsFixed(3),
-        '-i',
-        path,
-        '-t',
-        '2',
-        '-map',
-        '0:a:0',
-        '-vn',
-        '-sn',
-        '-dn',
-        '-c:a',
-        'pcm_f32le',
-        '-f',
-        'f32le',
-        'pipe:1',
-      ];
+    '-v',
+    'error',
+    '-nostdin',
+    '-ss',
+    startSeconds.toStringAsFixed(3),
+    '-i',
+    path,
+    '-t',
+    '2',
+    '-map',
+    '0:a:0',
+    '-vn',
+    '-sn',
+    '-dn',
+    '-c:a',
+    'pcm_f32le',
+    '-f',
+    'f32le',
+    'pipe:1',
+  ];
 
   static List<String> buildSpectrogramArgs({
     required String inputPath,

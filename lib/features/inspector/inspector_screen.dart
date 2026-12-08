@@ -91,15 +91,20 @@ class _InspectorScreenState extends State<InspectorScreen> {
       }
       setState(() => _stage = 'Menganalisis cutoff dari cuplikan PCM…');
       try {
-        final cutoff =
-            await widget.engine.estimateCutoff(info, onProgress: (value) {
-          if (mounted) setState(() => _progress = value);
-        });
+        final cutoff = await widget.engine.estimateCutoff(
+          info,
+          onProgress: (value) {
+            if (mounted) setState(() => _progress = value);
+          },
+        );
         if (mounted) setState(() => _cutoff = cutoff);
       } catch (e) {
         if (mounted) {
-          setState(() => _cutoff =
-              CutoffEstimate(reason: 'Analisis PCM tidak tersedia: $e'));
+          setState(
+            () => _cutoff = CutoffEstimate(
+              reason: 'Analisis PCM tidak tersedia: $e',
+            ),
+          );
         }
       }
     } catch (e) {
@@ -147,17 +152,20 @@ class _InspectorScreenState extends State<InspectorScreen> {
       if (!mounted || selectedPath == null || selectedPath.trim().isEmpty) {
         return;
       }
-      final outPath = p.normalize(p.absolute(
-        p.extension(selectedPath).toLowerCase() == '.png'
-            ? selectedPath
-            : '$selectedPath.png',
-      ));
+      final outPath = p.normalize(
+        p.absolute(
+          p.extension(selectedPath).toLowerCase() == '.png'
+              ? selectedPath
+              : '$selectedPath.png',
+        ),
+      );
       if (await widget.outputFiles.isSameFile(info.path, outPath)) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content:
-                  Text('Pilih lokasi lain agar file audio sumber tetap aman.'),
+              content: Text(
+                'Pilih lokasi lain agar file audio sumber tetap aman.',
+              ),
             ),
           );
         }
@@ -171,7 +179,8 @@ class _InspectorScreenState extends State<InspectorScreen> {
           builder: (context) => AlertDialog(
             title: const Text('Ganti file yang sudah ada?'),
             content: Text(
-                'File ini sudah ada:\n$outPath\n\nMengganti file akan menghapus isi sebelumnya.'),
+              'File ini sudah ada:\n$outPath\n\nMengganti file akan menghapus isi sebelumnya.',
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -188,9 +197,9 @@ class _InspectorScreenState extends State<InspectorScreen> {
       }
       await sourceSpecFile.copy(outPath);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Spektrogram disimpan: $outPath')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Spektrogram disimpan: $outPath')));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -315,8 +324,9 @@ class _InspectorScreenState extends State<InspectorScreen> {
                                 message: _info!.path,
                                 child: Text(
                                   p.basename(_info!.path),
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -616,8 +626,9 @@ class _SpectrogramLightboxDialogState
                   const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Perkecil',
-                    onPressed:
-                        _scale > 1.0 ? () => _setScale(_scale - 0.5) : null,
+                    onPressed: _scale > 1.0
+                        ? () => _setScale(_scale - 0.5)
+                        : null,
                     icon: const Icon(Icons.zoom_out),
                   ),
                   IconButton(
@@ -627,8 +638,9 @@ class _SpectrogramLightboxDialogState
                   ),
                   IconButton(
                     tooltip: 'Perbesar',
-                    onPressed:
-                        _scale < 6.0 ? () => _setScale(_scale + 0.5) : null,
+                    onPressed: _scale < 6.0
+                        ? () => _setScale(_scale + 0.5)
+                        : null,
                     icon: const Icon(Icons.zoom_in),
                   ),
                   IconButton(

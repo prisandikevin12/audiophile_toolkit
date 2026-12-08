@@ -1,18 +1,9 @@
 import 'package:path/path.dart' as p;
 import 'audio_file_info.dart';
 
-enum BatchItemStatus {
-  pending,
-  converting,
-  done,
-  skipped,
-  failed,
-}
+enum BatchItemStatus { pending, converting, done, skipped, failed }
 
-enum ExistingFilePolicy {
-  skip,
-  autoRename,
-}
+enum ExistingFilePolicy { skip, autoRename }
 
 class ConversionQueueItem {
   const ConversionQueueItem({

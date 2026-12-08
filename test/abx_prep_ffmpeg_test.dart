@@ -26,10 +26,10 @@ Future<void> _encodeFlac({
     rawF32Path,
     if (gainDb != 0.0) ...[
       '-af',
-      'volume=${gainDb}dB,aresample=$sampleRateHz'
+      'volume=${gainDb}dB,aresample=$sampleRateHz',
     ] else if (sampleRateHz != 48000) ...[
       '-af',
-      'aresample=$sampleRateHz'
+      'aresample=$sampleRateHz',
     ],
     '-c:a',
     'flac',
@@ -59,10 +59,12 @@ void main() {
   test(
     'real FFmpeg Mode 1 prepares trimmed, loudness-matched, identical WAVs and cleans up',
     () async {
-      final fixtureDir =
-          await Directory.systemTemp.createTemp('abx-ffmpeg-mode1-');
-      final prepRoot =
-          await Directory.systemTemp.createTemp('abx-ffmpeg-prep-');
+      final fixtureDir = await Directory.systemTemp.createTemp(
+        'abx-ffmpeg-mode1-',
+      );
+      final prepRoot = await Directory.systemTemp.createTemp(
+        'abx-ffmpeg-prep-',
+      );
       addTearDown(() async {
         if (await fixtureDir.exists()) await fixtureDir.delete(recursive: true);
         if (await prepRoot.exists()) await prepRoot.delete(recursive: true);
@@ -70,12 +72,16 @@ void main() {
 
       final raw = File('${fixtureDir.path}/broadband_6s.f32');
       await raw.writeAsBytes(
-          broadbandStereoSignal(rate: 48000, seconds: 6, pinkTilt: true));
+        broadbandStereoSignal(rate: 48000, seconds: 6, pinkTilt: true),
+      );
 
       final flacA = '${fixtureDir.path}/track_a_48k.flac';
       final flacB = '${fixtureDir.path}/track_b_44k_quiet.flac';
       await _encodeFlac(
-          rawF32Path: raw.path, outFlacPath: flacA, sampleRateHz: 48000);
+        rawF32Path: raw.path,
+        outFlacPath: flacA,
+        sampleRateHz: 48000,
+      );
       await _encodeFlac(
         rawF32Path: raw.path,
         outFlacPath: flacB,
@@ -99,8 +105,10 @@ void main() {
       expect(prepared.sampleRateHz, 48000);
       expect(prepared.effectiveDurationMs, 3000);
       expect(prepared.revealedInfo.loudnessReport.applied, isTrue);
-      expect(prepared.revealedInfo.loudnessReport.initialDeltaLu,
-          greaterThan(4.5));
+      expect(
+        prepared.revealedInfo.loudnessReport.initialDeltaLu,
+        greaterThan(4.5),
+      );
 
       final wavAFile = File(prepared.wavAPath);
       final wavBFile = File(prepared.wavBPath);
@@ -133,10 +141,12 @@ void main() {
   test(
     'real FFmpeg Mode 2 Quick Compare transcodes MP3 128k, matches WAVs, and cleans up',
     () async {
-      final fixtureDir =
-          await Directory.systemTemp.createTemp('abx-ffmpeg-mode2-');
-      final prepRoot =
-          await Directory.systemTemp.createTemp('abx-ffmpeg-prep2-');
+      final fixtureDir = await Directory.systemTemp.createTemp(
+        'abx-ffmpeg-mode2-',
+      );
+      final prepRoot = await Directory.systemTemp.createTemp(
+        'abx-ffmpeg-prep2-',
+      );
       addTearDown(() async {
         if (await fixtureDir.exists()) await fixtureDir.delete(recursive: true);
         if (await prepRoot.exists()) await prepRoot.delete(recursive: true);
@@ -144,11 +154,15 @@ void main() {
 
       final raw = File('${fixtureDir.path}/broadband_4s.f32');
       await raw.writeAsBytes(
-          broadbandStereoSignal(rate: 48000, seconds: 4, pinkTilt: true));
+        broadbandStereoSignal(rate: 48000, seconds: 4, pinkTilt: true),
+      );
 
       final flacA = '${fixtureDir.path}/master_48k.flac';
       await _encodeFlac(
-          rawF32Path: raw.path, outFlacPath: flacA, sampleRateHz: 48000);
+        rawF32Path: raw.path,
+        outFlacPath: flacA,
+        sampleRateHz: 48000,
+      );
 
       final engine = DesktopAudioEngineService();
       final prep = AbxPrepService(engine: engine, tempRoot: prepRoot);

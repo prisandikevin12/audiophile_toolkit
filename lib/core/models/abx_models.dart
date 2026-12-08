@@ -15,10 +15,10 @@ enum AbxSlot {
   x;
 
   String get label => switch (this) {
-        AbxSlot.a => 'A',
-        AbxSlot.b => 'B',
-        AbxSlot.x => 'X',
-      };
+    AbxSlot.a => 'A',
+    AbxSlot.b => 'B',
+    AbxSlot.x => 'X',
+  };
 }
 
 enum AbxSessionStatus { setup, preparing, active, finished, aborted }
@@ -74,10 +74,7 @@ class AbxQuickComparePreset {
 class AbxLoopSegment {
   static const int minDurationMs = 2000;
 
-  const AbxLoopSegment({
-    required this.startMs,
-    required this.endMs,
-  });
+  const AbxLoopSegment({required this.startMs, required this.endMs});
 
   final int startMs;
   final int endMs;
@@ -266,12 +263,12 @@ class AbxPublicSessionState {
   });
 
   const AbxPublicSessionState.initial()
-      : status = AbxSessionStatus.setup,
-        currentRound = 0,
-        totalRounds = 0,
-        hasPlayedXInCurrentRound = false,
-        completedRoundsCount = 0,
-        result = null;
+    : status = AbxSessionStatus.setup,
+      currentRound = 0,
+      totalRounds = 0,
+      hasPlayedXInCurrentRound = false,
+      completedRoundsCount = 0,
+      result = null;
 
   final AbxSessionStatus status;
   final int currentRound;

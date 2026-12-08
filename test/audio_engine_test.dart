@@ -8,26 +8,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('ffprobe decodes UTF-8 stdout before parsing Japanese tags', () async {
-    final bytes = utf8.encode(jsonEncode({
-      'streams': [
-        {
-          'codec_type': 'audio',
-          'codec_name': 'flac',
-          'sample_rate': '44100',
-          'channels': 2
+    final bytes = utf8.encode(
+      jsonEncode({
+        'streams': [
+          {
+            'codec_type': 'audio',
+            'codec_name': 'flac',
+            'sample_rate': '44100',
+            'channels': 2,
+          },
+        ],
+        'format': {
+          'tags': {'TITLE': '花になって', 'ALBUM': '緑黄色社会', 'artist': '日本語 🎵'},
         },
-      ],
-      'format': {
-        'tags': {'TITLE': '花になって', 'ALBUM': '緑黄色社会', 'artist': '日本語 🎵'}
-      },
-    }));
+      }),
+    );
     final engine = DesktopAudioEngineService(
-      runProcess: (executable, arguments,
-          {stdoutEncoding, stderrEncoding}) async {
-        // A non-UTF-8 system encoding reproduces the Windows regression.
-        return ProcessResult(
-            1, 0, (stdoutEncoding ?? latin1).decode(bytes), '');
-      },
+      runProcess:
+          (executable, arguments, {stdoutEncoding, stderrEncoding}) async {
+            // A non-UTF-8 system encoding reproduces the Windows regression.
+            return ProcessResult(
+              1,
+              0,
+              (stdoutEncoding ?? latin1).decode(bytes),
+              '',
+            );
+          },
     );
 
     final info = await engine.inspectFile('C:/音楽/花になって.flac');
@@ -84,9 +90,9 @@ void main() {
     });
 
     test(
-        'extracts all common tags case-insensitively with format/stream fallback and UTF-8',
-        () {
-      const opusJson = '''
+      'extracts all common tags case-insensitively with format/stream fallback and UTF-8',
+      () {
+        const opusJson = '''
       {
         "streams": [
           {
@@ -115,22 +121,24 @@ void main() {
       }
       ''';
 
-      final info = FfprobeParser.parse('/tmp/track.opus', opusJson);
+        final info = FfprobeParser.parse('/tmp/track.opus', opusJson);
 
-      expect(info.tags.title, '夜に駆ける');
-      expect(info.tags.artist, 'YOASOBI');
-      expect(info.tags.album, 'THE BOOK (Format Priority)');
-      expect(info.tags.albumArtist, 'YOASOBI 🎵');
-      expect(info.tags.track, '03/09');
-      expect(info.tags.trackNumber, '03/09');
-      expect(info.tags.year, '2021');
-      expect(info.tags.genre, 'J-Pop');
-      expect(info.tags.isEmpty, isFalse);
-    });
+        expect(info.tags.title, '夜に駆ける');
+        expect(info.tags.artist, 'YOASOBI');
+        expect(info.tags.album, 'THE BOOK (Format Priority)');
+        expect(info.tags.albumArtist, 'YOASOBI 🎵');
+        expect(info.tags.track, '03/09');
+        expect(info.tags.trackNumber, '03/09');
+        expect(info.tags.year, '2021');
+        expect(info.tags.genre, 'J-Pop');
+        expect(info.tags.isEmpty, isFalse);
+      },
+    );
 
-    test('leaves missing and whitespace-only tags null without fabricating',
-        () {
-      const untaggedJson = '''
+    test(
+      'leaves missing and whitespace-only tags null without fabricating',
+      () {
+        const untaggedJson = '''
       {
         "streams": [
           {
@@ -148,18 +156,19 @@ void main() {
       }
       ''';
 
-      final info = FfprobeParser.parse('/tmp/untagged.wav', untaggedJson);
+        final info = FfprobeParser.parse('/tmp/untagged.wav', untaggedJson);
 
-      expect(info.tags.isEmpty, isTrue);
-      expect(info.tags.hasAny, isFalse);
-      expect(info.tags.title, isNull);
-      expect(info.tags.artist, isNull);
-      expect(info.tags.album, isNull);
-      expect(info.tags.albumArtist, isNull);
-      expect(info.tags.track, isNull);
-      expect(info.tags.year, isNull);
-      expect(info.tags.genre, isNull);
-    });
+        expect(info.tags.isEmpty, isTrue);
+        expect(info.tags.hasAny, isFalse);
+        expect(info.tags.title, isNull);
+        expect(info.tags.artist, isNull);
+        expect(info.tags.album, isNull);
+        expect(info.tags.albumArtist, isNull);
+        expect(info.tags.track, isNull);
+        expect(info.tags.year, isNull);
+        expect(info.tags.genre, isNull);
+      },
+    );
   });
 
   group('FfmpegCommandBuilder', () {
@@ -194,8 +203,10 @@ void main() {
         ),
       );
 
-      expect(args,
-          containsAllInOrder(['-c:a', 'flac', '-compression_level', '5']));
+      expect(
+        args,
+        containsAllInOrder(['-c:a', 'flac', '-compression_level', '5']),
+      );
       expect(args, containsAllInOrder(['-metadata', 'title=My Song']));
       expect(args, containsAllInOrder(['-metadata', 'artist=My Band']));
       expect(args.last, '/out/song.flac');
@@ -221,121 +232,136 @@ void main() {
       expect(args, containsAllInOrder(['-metadata', 'title=花になって']));
       expect(args, containsAllInOrder(['-metadata', 'artist=緑黄色社会']));
       expect(
-          args,
-          containsAllInOrder(
-              ['-metadata', 'album_artist=Ryokuoushoku Shakai']));
+        args,
+        containsAllInOrder(['-metadata', 'album_artist=Ryokuoushoku Shakai']),
+      );
       expect(args, containsAllInOrder(['-metadata', 'date=2023']));
       expect(args, containsAllInOrder(['-metadata', 'track=4/12']));
       expect(args, containsAllInOrder(['-metadata', 'genre=J-Pop']));
       expect(args.where((a) => a.startsWith('album=')), isEmpty);
     });
 
-    test('applies explicit MP3/Opus bitrates and ignores bitrate for lossless',
-        () {
-      final mp3Default = FfmpegCommandBuilder.buildConvertArgs(
-        inputPath: '/in/song.flac',
-        outputPath: '/out/song.mp3',
-        format: AudioOutputFormat.mp3,
-      );
-      expect(mp3Default,
-          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '320k']));
+    test(
+      'applies explicit MP3/Opus bitrates and ignores bitrate for lossless',
+      () {
+        final mp3Default = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.flac',
+          outputPath: '/out/song.mp3',
+          format: AudioOutputFormat.mp3,
+        );
+        expect(
+          mp3Default,
+          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '320k']),
+        );
 
-      final mp3Custom = FfmpegCommandBuilder.buildConvertArgs(
-        inputPath: '/in/song.flac',
-        outputPath: '/out/song.mp3',
-        format: AudioOutputFormat.mp3,
-        bitrateKbps: 192,
-      );
-      expect(mp3Custom,
-          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '192k']));
+        final mp3Custom = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.flac',
+          outputPath: '/out/song.mp3',
+          format: AudioOutputFormat.mp3,
+          bitrateKbps: 192,
+        );
+        expect(
+          mp3Custom,
+          containsAllInOrder(['-c:a', 'libmp3lame', '-b:a', '192k']),
+        );
 
-      final opusCustom = FfmpegCommandBuilder.buildConvertArgs(
-        inputPath: '/in/song.flac',
-        outputPath: '/out/song.opus',
-        format: AudioOutputFormat.opus,
-        bitrateKbps: 128,
-      );
-      expect(
-          opusCustom, containsAllInOrder(['-c:a', 'libopus', '-b:a', '128k']));
-
-      for (final format in [
-        AudioOutputFormat.flac,
-        AudioOutputFormat.wav,
-        AudioOutputFormat.alac,
-      ]) {
-        final losslessArgs = FfmpegCommandBuilder.buildConvertArgs(
-          inputPath: '/in/song.wav',
-          outputPath: '/out/song.${format.extension}',
-          format: format,
+        final opusCustom = FfmpegCommandBuilder.buildConvertArgs(
+          inputPath: '/in/song.flac',
+          outputPath: '/out/song.opus',
+          format: AudioOutputFormat.opus,
           bitrateKbps: 128,
         );
-        expect(losslessArgs, isNot(contains('-b:a')));
-      }
-    });
+        expect(
+          opusCustom,
+          containsAllInOrder(['-c:a', 'libopus', '-b:a', '128k']),
+        );
+
+        for (final format in [
+          AudioOutputFormat.flac,
+          AudioOutputFormat.wav,
+          AudioOutputFormat.alac,
+        ]) {
+          final losslessArgs = FfmpegCommandBuilder.buildConvertArgs(
+            inputPath: '/in/song.wav',
+            outputPath: '/out/song.${format.extension}',
+            format: format,
+            bitrateKbps: 128,
+          );
+          expect(losslessArgs, isNot(contains('-b:a')));
+        }
+      },
+    );
   });
 
   group('DesktopAudioEngineService binary errors', () {
     test(
-        'throws user-friendly MissingAudioBinaryException when executable is missing',
-        () async {
-      final engine = DesktopAudioEngineService(
-        runProcess: (executable, arguments,
-            {stdoutEncoding, stderrEncoding}) async {
-          throw ProcessException(
-            executable,
-            arguments,
-            'The system cannot find the file specified.',
-            2,
-          );
-        },
-      );
+      'throws user-friendly MissingAudioBinaryException when executable is missing',
+      () async {
+        final engine = DesktopAudioEngineService(
+          runProcess:
+              (executable, arguments, {stdoutEncoding, stderrEncoding}) async {
+                throw ProcessException(
+                  executable,
+                  arguments,
+                  'The system cannot find the file specified.',
+                  2,
+                );
+              },
+        );
 
-      await expectLater(
-        engine.inspectFile('C:/music/song.flac'),
-        throwsA(
-          isA<MissingAudioBinaryException>().having(
-            (e) => e.toString(),
-            'message',
-            allOf(contains('ffprobe'), contains('PATH')),
+        await expectLater(
+          engine.inspectFile('C:/music/song.flac'),
+          throwsA(
+            isA<MissingAudioBinaryException>().having(
+              (e) => e.toString(),
+              'message',
+              allOf(contains('ffprobe'), contains('PATH')),
+            ),
           ),
-        ),
-      );
-      await expectLater(
-        engine.convertAudio(
-          inputPath: 'C:/music/song.flac',
-          outputPath: 'C:/out/song.mp3',
-          format: AudioOutputFormat.mp3,
-        ),
-        throwsA(
-          isA<MissingAudioBinaryException>().having(
-            (e) => e.toString(),
-            'message',
-            allOf(contains('ffmpeg'), contains('PATH')),
+        );
+        await expectLater(
+          engine.convertAudio(
+            inputPath: 'C:/music/song.flac',
+            outputPath: 'C:/out/song.mp3',
+            format: AudioOutputFormat.mp3,
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<MissingAudioBinaryException>().having(
+              (e) => e.toString(),
+              'message',
+              allOf(contains('ffmpeg'), contains('PATH')),
+            ),
+          ),
+        );
+      },
+    );
 
-    test('preserves real stderr ProcessException for non-zero exit codes',
-        () async {
-      final engine = DesktopAudioEngineService(
-        runProcess: (executable, arguments,
-            {stdoutEncoding, stderrEncoding}) async {
-          return ProcessResult(
-              1, 1, '', 'Invalid data found when processing input');
-        },
-      );
+    test(
+      'preserves real stderr ProcessException for non-zero exit codes',
+      () async {
+        final engine = DesktopAudioEngineService(
+          runProcess:
+              (executable, arguments, {stdoutEncoding, stderrEncoding}) async {
+                return ProcessResult(
+                  1,
+                  1,
+                  '',
+                  'Invalid data found when processing input',
+                );
+              },
+        );
 
-      await expectLater(
-        engine.inspectFile('C:/music/corrupt.flac'),
-        throwsA(
-          isA<ProcessException>().having(
-            (e) => e.message,
-            'stderr',
-            contains('Invalid data found when processing input'),
+        await expectLater(
+          engine.inspectFile('C:/music/corrupt.flac'),
+          throwsA(
+            isA<ProcessException>().having(
+              (e) => e.message,
+              'stderr',
+              contains('Invalid data found when processing input'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   });
 }
