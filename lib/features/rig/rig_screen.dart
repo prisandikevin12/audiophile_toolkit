@@ -19,6 +19,8 @@ extension _IterableFirstOrNull<T> on Iterable<T> {
   T? get maybeFirst => isEmpty ? null : first;
 }
 
+enum _RigMode { buildAndAudit, whatIf }
+
 class RigScreen extends ConsumerStatefulWidget {
   const RigScreen({
     super.key,
@@ -36,10 +38,19 @@ class RigScreen extends ConsumerStatefulWidget {
 }
 
 class _RigScreenState extends ConsumerState<RigScreen> {
+  static const double _wideLayoutBreakpoint = 960.0;
+
   late final GearLockerStore _lockerStore;
   late final GearCatalogService _catalogService;
   late final RigPairingAdvisor _advisor;
   late final RigPeqSuggester _peqSuggester;
+
+  final _leftScrollCtrl = ScrollController();
+  final _rightScrollCtrl = ScrollController();
+  final _singleScrollCtrl = ScrollController();
+  final _whatIfScrollCtrl = ScrollController();
+
+  _RigMode _mode = _RigMode.buildAndAudit;
 
   bool _didStartInitialLoad = false;
   bool _loading = false;
@@ -86,6 +97,15 @@ class _RigScreenState extends ConsumerState<RigScreen> {
       _didStartInitialLoad = true;
       unawaited(_loadCatalogAndLocker());
     }
+  }
+
+  @override
+  void dispose() {
+    _leftScrollCtrl.dispose();
+    _rightScrollCtrl.dispose();
+    _singleScrollCtrl.dispose();
+    _whatIfScrollCtrl.dispose();
+    super.dispose();
   }
 
   String _nextId(String prefix) {
@@ -599,52 +619,268 @@ class _RigScreenState extends ConsumerState<RigScreen> {
                 'Rig & Pairing Advisor',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              StudioStatusPill(
-                label: overallLabel,
-                foreground: overallFg,
-                background: overallBg,
-                icon: report.hasWarnings
-                    ? Icons.warning_amber_rounded
-                    : Icons.settings_input_component,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SegmentedButton<_RigMode>(
+                      key: const Key('rig_mode_segmented'),
+                      showSelectedIcon: false,
+                      style: const ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      segments: const [
+                        ButtonSegment(
+                          value: _RigMode.buildAndAudit,
+                          label: Text('Rakit & Audit'),
+                          icon: Icon(Icons.settings_input_component, size: 16),
+                        ),
+                        ButtonSegment(
+                          value: _RigMode.whatIf,
+                          label: Text('Simulasi What-If'),
+                          icon: Icon(Icons.compare_arrows, size: 16),
+                        ),
+                      ],
+                      selected: {_mode},
+                      onSelectionChanged: (selection) {
+                        setState(() => _mode = selection.first);
+                      },
+                    ),
+                  ),
+                  StudioStatusPill(
+                    label: overallLabel,
+                    foreground: overallFg,
+                    background: overallBg,
+                    icon: report.hasWarnings
+                        ? Icons.warning_amber_rounded
+                        : Icons.settings_input_component,
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 14),
           if (_loading) const LinearProgressIndicator(),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                if (_errorMessage != null) ...[
-                  StudioErrorBanner(message: _errorMessage!),
-                  const SizedBox(height: 10),
-                ],
-                if (_warningMessage != null) ...[
-                  StudioWarningBanner(message: _warningMessage!),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => setState(() => _warningMessage = null),
-                      child: const Text('Tutup'),
-                    ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= _wideLayoutBreakpoint;
+                if (_mode == _RigMode.whatIf) {
+                  return _buildWhatIfModeView(context, isWide);
+                }
+                if (isWide) {
+                  return Row(
+                    key: const Key('rig_wide_layout'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 10,
+                        child: SingleChildScrollView(
+                          key: const Key('rig_left_pane'),
+                          controller: _leftScrollCtrl,
+                          primary: false,
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ..._buildFeedbackBanners(context),
+                              _buildSavedAndLockerCard(context),
+                              const SizedBox(height: 12),
+                              _buildSlotsCard(context),
+                              const SizedBox(height: 12),
+                              _buildPreferencesCard(context),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 11,
+                        child: SingleChildScrollView(
+                          key: const Key('rig_right_pane'),
+                          controller: _rightScrollCtrl,
+                          primary: false,
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildAuditCard(context, report),
+                              const SizedBox(height: 12),
+                              _buildEcosystemCard(context, report),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return SingleChildScrollView(
+                  key: const Key('rig_narrow_layout'),
+                  controller: _singleScrollCtrl,
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ..._buildFeedbackBanners(context),
+                      _buildSavedAndLockerCard(context),
+                      const SizedBox(height: 12),
+                      _buildSlotsCard(context),
+                      const SizedBox(height: 12),
+                      _buildPreferencesCard(context),
+                      const SizedBox(height: 12),
+                      _buildAuditCard(context, report),
+                      const SizedBox(height: 12),
+                      _buildEcosystemCard(context, report),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                ],
-                _buildSavedAndLockerCard(context),
-                const SizedBox(height: 12),
-                _buildSlotsCard(context),
-                const SizedBox(height: 12),
-                _buildPreferencesCard(context),
-                const SizedBox(height: 12),
-                _buildAuditCard(context, report),
-                const SizedBox(height: 12),
-                _buildWhatIfCard(context),
-                const SizedBox(height: 12),
-                _buildEcosystemCard(context, report),
-              ],
+                );
+              },
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  List<Widget> _buildFeedbackBanners(BuildContext context) {
+    return [
+      if (_errorMessage != null) ...[
+        StudioErrorBanner(message: _errorMessage!),
+        const SizedBox(height: 10),
+      ],
+      if (_warningMessage != null) ...[
+        StudioWarningBanner(message: _warningMessage!),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => setState(() => _warningMessage = null),
+            child: const Text('Tutup'),
+          ),
+        ),
+        const SizedBox(height: 6),
+      ],
+    ];
+  }
+
+  Widget _buildWhatIfModeView(BuildContext context, bool isWide) {
+    if (isWide) {
+      return Row(
+        key: const Key('rig_whatif_view'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 9,
+            child: SingleChildScrollView(
+              controller: _leftScrollCtrl,
+              primary: false,
+              padding: const EdgeInsets.only(right: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ..._buildFeedbackBanners(context),
+                  _buildActiveRigSummaryCard(context),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            flex: 12,
+            child: SingleChildScrollView(
+              controller: _whatIfScrollCtrl,
+              primary: false,
+              padding: const EdgeInsets.only(right: 4),
+              child: _buildWhatIfCard(context),
+            ),
+          ),
+        ],
+      );
+    }
+    return SingleChildScrollView(
+      key: const Key('rig_whatif_view'),
+      controller: _whatIfScrollCtrl,
+      primary: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ..._buildFeedbackBanners(context),
+          _buildActiveRigSummaryCard(context),
+          const SizedBox(height: 12),
+          _buildWhatIfCard(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveRigSummaryCard(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const StudioSectionHeader(
+              title: 'Rig Aktif Saat Ini',
+              icon: Icons.layers_outlined,
+            ),
+            const SizedBox(height: 10),
+            for (final slot in [
+              RigSlot.transducer,
+              RigSlot.dacAmp,
+              RigSlot.cable,
+              RigSlot.eartipFilter,
+            ]) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: StudioColors.surfaceInset,
+                  borderRadius: BorderRadius.circular(8),
+                  border: const Border.fromBorderSide(
+                    BorderSide(color: StudioColors.borderSubtle),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      slot.label,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: StudioColors.accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _itemForSlot(slot)?.displayName ?? 'Kosong',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: _itemForSlot(slot) != null
+                            ? StudioColors.textPrimary
+                            : StudioColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (slot != RigSlot.eartipFilter) const SizedBox(height: 8),
+            ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _mode = _RigMode.buildAndAudit),
+                icon: const Icon(Icons.arrow_back, size: 17),
+                label: const Text('Kembali ke Rakit & Audit'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -959,9 +1195,25 @@ class _RigScreenState extends ConsumerState<RigScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              'Target Puncak Dinamis (SPL):',
-              style: Theme.of(context).textTheme.bodySmall,
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                Text(
+                  'Target Puncak Dinamis (SPL):',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const Tooltip(
+                  message:
+                      'SPL (Sound Pressure Level) = tingkat kenyaringan suara (dB). Target 110 dB memberi cadangan ruang puncak musik dinamis tanpa distorsi.',
+                  child: Icon(
+                    Icons.help_outline,
+                    size: 15,
+                    color: StudioColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -976,6 +1228,11 @@ class _RigScreenState extends ConsumerState<RigScreen> {
                     onSelected: (_) => setState(() => _targetPeakSplDb = spl),
                   ),
               ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '110 dB cocok untuk mayoritas musik; pilih 115 dB untuk rekaman klasik/dinamis tinggi.',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),
@@ -999,6 +1256,11 @@ class _RigScreenState extends ConsumerState<RigScreen> {
               title: 'Audit Pairing Objektif',
               icon: Icons.verified_outlined,
             ),
+            const SizedBox(height: 4),
+            Text(
+              'Aturan 1/8 menjaga akurasi karakter nada; SPL mengukur cadangan volume tanpa distorsi.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (hasMetrics) ...[
               const SizedBox(height: 12),
               Wrap(
@@ -1011,18 +1273,24 @@ class _RigScreenState extends ConsumerState<RigScreen> {
                       value: report.dampingRatio == double.infinity
                           ? '~Ideal (0 Ω)'
                           : '${report.dampingRatio!.toStringAsFixed(1)}x',
+                      tooltip:
+                          'Aturan 1/8: impedansi IEM/headphone idealnya minimal 8x impedansi output DAC agar respon frekuensi tidak bergeser.',
                     ),
                   if (report.achievablePeakSplDb != null)
                     StudioMetricTile(
                       label: 'Puncak Maksimal',
                       value:
                           '${report.achievablePeakSplDb!.toStringAsFixed(1)} dB SPL',
+                      tooltip:
+                          'Estimasi volume puncak maksimal (SPL) yang dapat dicapai kombinasi DAC/Amp dan transducer ini tanpa distorsi.',
                     ),
                   if (report.estimatedNoiseSplDb != null)
                     StudioMetricTile(
                       label: 'Noise Latar',
                       value:
                           '${report.estimatedNoiseSplDb!.toStringAsFixed(1)} dB SPL',
+                      tooltip:
+                          'Estimasi tingkat desis (hiss) saat musik sunyi; makin rendah makin hening untuk IEM sensitif.',
                     ),
                 ],
               ),
@@ -1075,6 +1343,26 @@ class _RigScreenState extends ConsumerState<RigScreen> {
                   finding.metricSummary!,
                   style: tabularTextStyle(
                     Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+              if (finding.topic == RigAuditTopic.damping)
+                const Tooltip(
+                  message:
+                      'Aturan 1/8: impedansi IEM/headphone sebaiknya >= 8x impedansi output DAC agar respon frekuensi tidak berubah.',
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 15,
+                    color: StudioColors.textSecondary,
+                  ),
+                )
+              else if (finding.topic == RigAuditTopic.headroom)
+                const Tooltip(
+                  message:
+                      'SPL (Sound Pressure Level) mengukur tingkat kenyaringan puncak yang masih bersih tanpa distorsi clipping.',
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 15,
+                    color: StudioColors.textSecondary,
                   ),
                 ),
             ],
@@ -1218,6 +1506,7 @@ class _RigScreenState extends ConsumerState<RigScreen> {
                     onPressed: () {
                       final chosen = candidate;
                       _setItemForSlot(_whatIfSlot, chosen);
+                      setState(() => _mode = _RigMode.buildAndAudit);
                     },
                     icon: const Icon(Icons.check, size: 17),
                     label: const Text('Terapkan Penggantian'),

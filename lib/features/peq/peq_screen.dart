@@ -30,9 +30,15 @@ class PeqScreen extends ConsumerStatefulWidget {
 }
 
 class _PeqScreenState extends ConsumerState<PeqScreen> {
+  static const double _wideLayoutBreakpoint = 960.0;
+
   late final PeqProfileStore _store;
   late final PeqPreviewService _previewService;
   late final PeqPreviewPlayer _player;
+
+  final _leftScrollCtrl = ScrollController();
+  final _rightScrollCtrl = ScrollController();
+  final _singleScrollCtrl = ScrollController();
 
   StreamSubscription<PeqPreviewPlaybackState>? _playerSub;
   PeqPreviewPlaybackState _playbackState = const PeqPreviewPlaybackState.idle();
@@ -160,6 +166,9 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
   void dispose() {
     _prepGeneration++;
     _playerSub?.cancel();
+    _leftScrollCtrl.dispose();
+    _rightScrollCtrl.dispose();
+    _singleScrollCtrl.dispose();
     _segmentStartCtrl.dispose();
     _segmentEndCtrl.dispose();
     final preview = _preparedPreview;
@@ -799,40 +808,80 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
           ),
           const SizedBox(height: 14),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                if (_errorMessage != null) ...[
-                  StudioErrorBanner(message: _errorMessage!),
-                  const SizedBox(height: 10),
-                ],
-                if (_importWarnings.isNotEmpty) ...[
-                  StudioWarningBanner(
-                    message:
-                        'Catatan Impor Equalizer APO:\n${_importWarnings.map((w) => '• $w').join('\n')}',
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= _wideLayoutBreakpoint;
+                if (isWide) {
+                  return Row(
+                    key: const Key('peq_wide_layout'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 11,
+                        child: SingleChildScrollView(
+                          key: const Key('peq_left_pane'),
+                          controller: _leftScrollCtrl,
+                          primary: false,
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PeqCurveCard(profile: active, metrics: metrics),
+                              const SizedBox(height: 12),
+                              _buildPreampCard(context, active, metrics),
+                              const SizedBox(height: 12),
+                              _buildPreviewCard(context, active),
+                              const SizedBox(height: 12),
+                              _buildBakeCard(context, active),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 10,
+                        child: SingleChildScrollView(
+                          key: const Key('peq_right_pane'),
+                          controller: _rightScrollCtrl,
+                          primary: false,
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ..._buildFeedbackBanners(context),
+                              _buildProfileLibraryCard(context, active),
+                              const SizedBox(height: 12),
+                              _buildBandsCard(context, active),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return SingleChildScrollView(
+                  key: const Key('peq_narrow_layout'),
+                  controller: _singleScrollCtrl,
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ..._buildFeedbackBanners(context),
+                      _buildProfileLibraryCard(context, active),
+                      const SizedBox(height: 12),
+                      PeqCurveCard(profile: active, metrics: metrics),
+                      const SizedBox(height: 12),
+                      _buildPreampCard(context, active, metrics),
+                      const SizedBox(height: 12),
+                      _buildBandsCard(context, active),
+                      const SizedBox(height: 12),
+                      _buildPreviewCard(context, active),
+                      const SizedBox(height: 12),
+                      _buildBakeCard(context, active),
+                    ],
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () =>
-                          setState(() => _importWarnings = const []),
-                      child: const Text('Tutup Catatan'),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                ],
-                _buildProfileLibraryCard(context, active),
-                const SizedBox(height: 12),
-                PeqCurveCard(profile: active, metrics: metrics),
-                const SizedBox(height: 12),
-                _buildPreampCard(context, active, metrics),
-                const SizedBox(height: 12),
-                _buildBandsCard(context, active),
-                const SizedBox(height: 12),
-                _buildPreviewCard(context, active),
-                const SizedBox(height: 12),
-                _buildBakeCard(context, active),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -862,6 +911,29 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
           : const <ShortcutActivator, VoidCallback>{},
       child: Focus(autofocus: false, child: body),
     );
+  }
+
+  List<Widget> _buildFeedbackBanners(BuildContext context) {
+    return [
+      if (_errorMessage != null) ...[
+        StudioErrorBanner(message: _errorMessage!),
+        const SizedBox(height: 10),
+      ],
+      if (_importWarnings.isNotEmpty) ...[
+        StudioWarningBanner(
+          message:
+              'Catatan Impor Equalizer APO:\n${_importWarnings.map((w) => '• $w').join('\n')}',
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => setState(() => _importWarnings = const []),
+            child: const Text('Tutup Catatan'),
+          ),
+        ),
+        const SizedBox(height: 6),
+      ],
+    ];
   }
 
   Widget _buildProfileLibraryCard(BuildContext context, PeqProfile active) {
@@ -1030,11 +1102,27 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
               spacing: 10,
               runSpacing: 8,
               children: [
-                Text(
-                  'Preamp: $preampText',
-                  style: tabularTextStyle(
-                    Theme.of(context).textTheme.titleMedium,
-                  ),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      'Preamp: $preampText',
+                      style: tabularTextStyle(
+                        Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const Tooltip(
+                      message:
+                          'Preamp menurunkan volume keseluruhan sebelum EQ agar puncak suara tidak pecah (clipping).',
+                      child: Icon(
+                        Icons.help_outline,
+                        size: 15,
+                        color: StudioColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
                 FilledButton.tonalIcon(
                   key: const Key('peq_auto_preamp_btn'),
@@ -1047,6 +1135,11 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Penahan volume agar puncak EQ tidak pecah (clipping).',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 6),
             Slider(
@@ -1113,6 +1206,11 @@ class _PeqScreenState extends ConsumerState<PeqScreen> {
                   label: const Text('Tambah Band'),
                 ),
               ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Fc = titik frekuensi • Gain = kuat/lemah (dB) • Q = lebar/sempitnya lengkungan (kecil = lebar, besar = tajam).',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
             if (active.bands.isEmpty)
@@ -1879,6 +1977,8 @@ class _EditBandDialogState extends State<_EditBandDialog> {
                 ),
                 decoration: const InputDecoration(
                   labelText: 'Q Factor (0.1 - 20.0)',
+                  helperText:
+                      'Lebar/sempitnya lengkungan (kecil = lebar, besar = tajam).',
                 ),
               ),
               if (_validationError != null) ...[

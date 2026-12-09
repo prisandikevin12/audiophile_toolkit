@@ -230,15 +230,23 @@ Future<void> _ensureVisibleInRig(WidgetTester tester, Finder finder) async {
     matching: find.byType(Scrollable),
   );
   if (finder.evaluate().isEmpty && scrollable.evaluate().isNotEmpty) {
-    final scrollableState = tester.state<ScrollableState>(scrollable.first);
-    scrollableState.position.jumpTo(0);
-    await tester.pumpAndSettle();
-    if (finder.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        finder,
-        200,
-        scrollable: scrollable.first,
-      );
+    final count = scrollable.evaluate().length;
+    for (var i = 0; i < count && finder.evaluate().isEmpty; i++) {
+      final targetScrollable = scrollable.at(i);
+      final scrollableState = tester.state<ScrollableState>(targetScrollable);
+      scrollableState.position.jumpTo(0);
+      await tester.pumpAndSettle();
+      if (finder.evaluate().isEmpty) {
+        try {
+          await tester.scrollUntilVisible(
+            finder,
+            200,
+            scrollable: targetScrollable,
+          );
+        } catch (_) {
+          // Widget may belong to a sibling pane scrollable.
+        }
+      }
     }
   }
   await tester.ensureVisible(finder);
@@ -600,7 +608,11 @@ void main() {
         expectedItemId: 'dac_apple_usbc_eu',
       );
 
-      // What-If swap DAC -> Topping DX3 Pro+
+      // Switch to Simulasi What-If sub-mode and swap DAC -> Topping DX3 Pro+
+      await tester.tap(find.text('Simulasi What-If'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rig_whatif_view')), findsOneWidget);
+
       await _pickCatalogItem(
         tester,
         openButtonFinder: find.byKey(const Key('rig_whatif_pick_btn')),
@@ -614,6 +626,7 @@ void main() {
         tester,
         find.byKey(const Key('rig_whatif_apply_btn')),
       );
+      expect(find.byKey(const Key('rig_wide_layout')), findsOneWidget);
       await _ensureVisibleInRig(tester, find.text('Topping DX3 Pro+'));
       expect(find.text('Topping DX3 Pro+'), findsOneWidget);
 
@@ -636,7 +649,7 @@ void main() {
       );
       expect(find.text('Parametric EQ'), findsOneWidget);
       expect(
-        find.textContaining('Sennheiser HD 600 — Warm / Bassy'),
+        find.text('Sennheiser HD 600 — Warm / Bassy (2 band)'),
         findsOneWidget,
       );
 
@@ -691,6 +704,8 @@ void main() {
 
     await tester.tap(find.text('Rig'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rig_narrow_layout')), findsOneWidget);
+    expect(find.byKey(const Key('rig_wide_layout')), findsNothing);
 
     await _pickCatalogItem(
       tester,
@@ -704,13 +719,20 @@ void main() {
       searchQuery: 'KA17',
       expectedItemId: 'dac_fiio_ka17',
     );
+
+    await tester.tap(find.text('Simulasi What-If'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rig_whatif_view')), findsOneWidget);
     await _pickCatalogItem(
       tester,
       openButtonFinder: find.byKey(const Key('rig_whatif_pick_btn')),
       searchQuery: 'DX3 Pro+',
       expectedItemId: 'dac_topping_dx3_pro_plus',
     );
+    expect(tester.takeException(), isNull);
 
+    await tester.tap(find.text('Rakit & Audit'));
+    await tester.pumpAndSettle();
     await _ensureVisibleInRig(
       tester,
       find.byKey(const Key('rig_open_peq_btn')),
@@ -719,6 +741,20 @@ void main() {
 
     await tester.binding.setSurfaceSize(const Size(1280, 800));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rig_wide_layout')), findsOneWidget);
+    expect(find.byKey(const Key('rig_narrow_layout')), findsNothing);
+    expect(find.byKey(const Key('rig_left_pane')), findsOneWidget);
+    expect(find.byKey(const Key('rig_right_pane')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Simulasi What-If'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rig_whatif_view')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Rakit & Audit'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('rig_wide_layout')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

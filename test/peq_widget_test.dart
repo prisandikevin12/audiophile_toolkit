@@ -341,17 +341,23 @@ Future<void> _ensureVisibleInScreen<T extends Widget>(
     matching: find.byType(Scrollable),
   );
   if (finder.evaluate().isEmpty && screenScrollable.evaluate().isNotEmpty) {
-    final scrollableState = tester.state<ScrollableState>(
-      screenScrollable.first,
-    );
-    scrollableState.position.jumpTo(0);
-    await tester.pumpAndSettle();
-    if (finder.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        finder,
-        200,
-        scrollable: screenScrollable.first,
-      );
+    final count = screenScrollable.evaluate().length;
+    for (var i = 0; i < count && finder.evaluate().isEmpty; i++) {
+      final targetScrollable = screenScrollable.at(i);
+      final scrollableState = tester.state<ScrollableState>(targetScrollable);
+      scrollableState.position.jumpTo(0);
+      await tester.pumpAndSettle();
+      if (finder.evaluate().isEmpty) {
+        try {
+          await tester.scrollUntilVisible(
+            finder,
+            200,
+            scrollable: targetScrollable,
+          );
+        } catch (_) {
+          // Widget may belong to a sibling pane scrollable.
+        }
+      }
     }
   }
   await tester.ensureVisible(finder);
@@ -828,6 +834,8 @@ void main() {
 
       await tester.tap(find.text('PEQ'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('peq_narrow_layout')), findsOneWidget);
+      expect(find.byKey(const Key('peq_wide_layout')), findsNothing);
 
       // Select warm shelf profile & load preview so all sections render at 420x600.
       await _scrollAndTapInPeq(
@@ -869,11 +877,23 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      // Resize to desktop 1280x800 and switch back to PEQ -> zero overflow.
+      // Resize to desktop 1280x800 and switch back to PEQ -> 2-column layout with zero overflow.
       await tester.binding.setSurfaceSize(const Size(1280, 800));
       await tester.pumpAndSettle();
       await tester.tap(find.text('PEQ'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('peq_wide_layout')), findsOneWidget);
+      expect(find.byKey(const Key('peq_narrow_layout')), findsNothing);
+      expect(find.byKey(const Key('peq_left_pane')), findsOneWidget);
+      expect(find.byKey(const Key('peq_right_pane')), findsOneWidget);
+      expect(
+        find.text('Penahan volume agar puncak EQ tidak pecah (clipping).'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Q = lebar/sempitnya lengkungan'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
