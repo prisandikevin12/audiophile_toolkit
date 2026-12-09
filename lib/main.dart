@@ -120,20 +120,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               padding: const EdgeInsets.only(top: 16, bottom: 16),
               child: Tooltip(
                 message: 'Audiophile Toolkit v0.4',
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: StudioColors.accentTint,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: StudioColors.accent.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.equalizer,
-                    color: StudioColors.accent,
-                    size: 20,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    'assets/icon/app_icon.png',
+                    key: const Key('app_brand_icon'),
+                    width: 40,
+                    height: 40,
+                    filterQuality: FilterQuality.medium,
                   ),
                 ),
               ),

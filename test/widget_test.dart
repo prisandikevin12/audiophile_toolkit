@@ -5,6 +5,7 @@ import 'package:audiophile_toolkit/core/models/cutoff_estimate.dart';
 import 'package:audiophile_toolkit/core/models/audio_file_info.dart';
 import 'package:audiophile_toolkit/core/services/audio_engine_service.dart';
 import 'package:audiophile_toolkit/core/services/output_file_service.dart';
+import 'package:audiophile_toolkit/features/inspector/inspector_screen.dart';
 import 'package:audiophile_toolkit/main.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -672,9 +673,15 @@ void main() {
         250,
         scrollable: inspectorScrollable,
       );
-      await tester.ensureVisible(find.byType(Image).first);
+      final spectrogramImage = find
+          .descendant(
+            of: find.byType(InspectorScreen),
+            matching: find.byType(Image),
+          )
+          .first;
+      await tester.ensureVisible(spectrogramImage);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Image).first);
+      await tester.tap(spectrogramImage);
       await tester.pumpAndSettle();
       expect(find.byType(InteractiveViewer), findsOneWidget);
       expect(find.text('Spektrogram — master_track.flac'), findsOneWidget);
